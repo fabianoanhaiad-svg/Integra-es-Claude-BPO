@@ -1,5 +1,5 @@
-<title>Pagamentos ago–out 2026</title>
-<meta name="claude:search" content="Painel interativo de fechamento financeiro com os pagamentos de agosto a outubro de 2026. Escolha o mês e o mês de comparação para ver totais, variações por grupo de despesa, gráfico de evolução, ponte de variação, retiradas dos sócios e uma tabela detalhada por categoria e centro de custo. Estilo de relatório financeiro limpo, branco, preto e vermelho.">
+<title>Fechamento financeiro 2026</title>
+<meta name="claude:search" content="Painel interativo de fechamento financeiro de agosto a outubro de 2026, em abas: resultado do mês, pagamentos, recebimentos por cliente e canal, e DRE gerencial. Mostra margens, ponte da receita ao lucro, caixa do mês, comparativos entre meses e tabelas detalhadas. Estilo de relatório financeiro limpo, branco, preto e vermelho.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
@@ -10,13 +10,13 @@
    COLOUR branco, preto, vermelho sinal #e4002b para o mês em foco, cores sóbrias por grupo
    TYPE Archivo largo 800 para títulos e números, Archivo para texto
    LAYOUT laptop: título e filtros em cima, faixa de KPIs, dois gráficos lado a lado, composição + sócios, tabela; celular: tudo em coluna */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#666,#a3a3a3);--rule:light-dark(#dcdcdc,#2c2c2c);--soft:light-dark(#f5f5f5,#181818);--red:light-dark(#e4002b,#ff4d6a);--up:light-dark(#b0001f,#ff6b81);--down:light-dark(#1b7a43,#4cc483)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#666,#a3a3a3);--rule:light-dark(#dcdcdc,#2c2c2c);--soft:light-dark(#f5f5f5,#181818);--red:light-dark(#e4002b,#ff4d6a);--up:light-dark(#b0001f,#ff6b81);--down:light-dark(#1b7a43,#4cc483);--in:light-dark(#1f4e79,#6fa3d6)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;margin:0}
 .band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
-header.band{border-top:10px solid var(--ink);padding-bottom:12px}
+header.band{border-top:10px solid var(--ink);padding-bottom:0}
 .top{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-end;justify-content:space-between}
 .client{font-size:14px;color:var(--mute);margin:0 0 6px}
 h1{font-stretch:112%;font-weight:800;font-size:clamp(30px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0;max-width:20ch}
@@ -88,23 +88,91 @@ tfoot td{font-weight:800;border-top:2px solid var(--ink);border-bottom:0}
 .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:8px 10px;max-width:260px;z-index:5;line-height:1.4}
 footer{font-size:13px;color:var(--mute)}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.hide-s{display:none}td:first-child{min-width:9.5em}}
+.tabs{display:flex;flex-wrap:wrap;gap:0 28px;margin-top:20px;border-bottom:1px solid var(--rule)}
+.tabs a{color:var(--mute);text-decoration:none;font-weight:600;font-size:16px;padding:10px 0;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--red)}
+main[data-tab]{display:none}
+main[data-tab].on{display:block}
+.seg button:disabled{color:var(--mute);cursor:not-allowed;text-decoration:line-through;text-decoration-thickness:1px}
+.kpis.k6{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:1100px){.kpis.k6{grid-template-columns:repeat(3,minmax(0,1fr))}.kpis.k6 .kpi:nth-child(3n){border-right:0}.kpis.k6 .kpi:nth-child(3n+1){padding-left:0}}
+@media(max-width:560px){.kpis.k6{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis.k6 .kpi{border-right:0;padding-left:0!important}}
+tr.tot td{font-weight:800;border-top:1.5px solid var(--ink)}
+tr.final td{font-weight:800;background:color-mix(in srgb,var(--red) 8%,transparent);font-size:16px}
+tr.sec td{font-weight:600}
+.k6 .kpi .v,.k6 .kpi.main .v{font-size:clamp(20px,1.9vw,26px)}
+tr.det td{color:var(--mute);font-size:14px}
+tr.det td:first-child{padding-left:30px}
+.neg{color:var(--up)}
+.meter{display:flex;height:26px;margin:4px 0 10px}
+.meter i{display:block;height:100%}
+.chrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 10px;align-items:center;font-size:15px;padding:5px 0;border-bottom:1px solid var(--rule)}
+.chrow b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.big{font-stretch:112%;font-weight:800;font-size:clamp(28px,3vw,40px);letter-spacing:-.02em;line-height:1.1}
+.cmpbar{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:6px 12px;align-items:center;margin:8px 0}
+.cmpbar .t{height:26px;display:flex;align-items:center}
+.cmpbar .t i{display:block;height:100%}
+.cmpbar .t span{margin-left:8px;font-weight:700;white-space:nowrap}
 </style>
 
 <header class="band"><div class="wrap">
+  <p class="client">Vetscan Clínica de Diagnóstico Veterinário · Fechamento financeiro</p>
+  <h1 id="title">Fechamento de agosto a outubro de 2026</h1>
+  <nav class="tabs" id="tabs">
+    <a href="#resultado" data-t="resultado">Resultado</a>
+    <a href="#pagamentos" data-t="pagamentos">Pagamentos</a>
+    <a href="#recebimentos" data-t="recebimentos">Recebimentos</a>
+    <a href="#dre" data-t="dre">DRE</a>
+  </nav>
+</div></header>
+
+<main data-tab="resultado">
+<div class="band" style="padding-bottom:0"><div class="wrap">
   <div class="top">
-    <div>
-      <p class="client">Fechamento financeiro · Pagamentos realizados</p>
-      <h1 id="title">Pagamentos de agosto a outubro de 2026</h1>
-    </div>
+    <p class="lead" id="rLead" style="margin:0"></p>
+    <div class="ctrls"><div><label>Mês</label><div class="seg" id="rSeg"></div></div></div>
+  </div>
+</div></div>
+<div class="band" style="padding-block:18px 0"><div class="wrap"><div class="kpis k6" id="rKpis"></div></div></div>
+<div class="band"><div class="wrap grid2">
+  <section>
+    <h2>Da receita ao lucro</h2>
+    <p class="sub" id="rDreSub"></p>
+    <div class="fig" id="rBridge" style="min-height:420px"></div>
+  </section>
+  <section>
+    <h2>Caixa do mês</h2>
+    <p class="sub">Entradas recebidas contra saídas pagas. Meses sem relatório de recebimentos aparecem tracejados.</p>
+    <div class="fig" id="rCash" style="min-height:300px"></div>
+    <div class="legend"><span style="display:inline-flex;gap:6px;align-items:center"><span class="sw" style="background:var(--in)"></span>Entradas</span><span style="display:inline-flex;gap:6px;align-items:center"><span class="sw" style="background:var(--red)"></span>Saídas</span></div>
+    <h2 style="margin-top:24px">Lucro do mês e retiradas</h2>
+    <p class="sub">Lucro final da DRE comparado com a antecipação de lucros paga no mesmo mês.</p>
+    <div id="rLuc"></div>
+  </section>
+</div></div>
+<div class="band" style="padding-top:0"><div class="wrap">
+  <section>
+    <h2>Competência e caixa</h2>
+    <p class="sub">A DRE registra quando a receita e a despesa acontecem; os relatórios de recebimentos e pagamentos, quando o dinheiro entra e sai.</p>
+    <div class="scroll"><table id="rRec"></table></div>
+    <ul class="ins" id="rIns" style="margin-top:8px"></ul>
+  </section>
+</div></div>
+</main>
+
+<main data-tab="pagamentos">
+<div class="band" style="padding-bottom:0"><div class="wrap">
+  <div class="top">
+    <p class="lead" id="lead" style="margin:0"></p>
     <div class="ctrls">
       <div><label>Mês em foco</label><div class="seg" id="mSeg"></div></div>
       <div><label for="cmp">Comparar com</label><select id="cmp"></select></div>
     </div>
   </div>
-  <p class="lead" id="lead"></p>
-</div></header>
+</div></div>
+<div class="band" style="padding-block:18px 0"><div class="wrap"><div class="kpis" id="kpis"></div></div></div>
 
-<div class="band" style="padding-block:0"><div class="wrap"><div class="kpis" id="kpis"></div></div></div>
 
 <div class="band"><div class="wrap grid2">
   <section>
@@ -149,12 +217,66 @@ footer{font-size:13px;color:var(--mute)}
   </section>
 </div></div>
 
-<footer class="band" style="padding-top:0"><div class="wrap">Fonte: relatórios de pagamentos por categoria e por centro de custo, ago/set/out de 2026. Grupos de despesa são um agrupamento proposto para leitura gerencial.</div></footer>
+</main>
+
+<main data-tab="recebimentos">
+<div class="band" style="padding-bottom:0"><div class="wrap">
+  <div class="top">
+    <p class="lead" id="cLead" style="margin:0"></p>
+    <div class="ctrls"><div><label>Mês</label><div class="seg" id="cSeg"></div></div></div>
+  </div>
+</div></div>
+<div class="band" style="padding-block:18px 0"><div class="wrap"><div class="kpis" id="cKpis"></div></div></div>
+<div class="band"><div class="wrap grid3">
+  <section>
+    <h2 id="cTopH">Principais clientes</h2>
+    <p class="sub">Os 15 maiores pagadores do mês, por canal de recebimento. A linha mostra o percentual acumulado do total.</p>
+    <div class="bars" id="cTop"></div>
+  </section>
+  <section>
+    <h2>Por canal</h2>
+    <p class="sub">De onde veio o dinheiro recebido.</p>
+    <div id="cCh"></div>
+    <h2 style="margin-top:24px">Concentração</h2>
+    <p class="sub">Quanto do recebido depende dos maiores clientes.</p>
+    <div id="cConc"></div>
+  </section>
+</div></div>
+<div class="band" style="padding-top:0"><div class="wrap">
+  <section>
+    <h2>Clientes: recebido e faturado</h2>
+    <p class="sub">Recebido no caixa do mês por canal, ao lado da receita do mesmo cliente na DRE (competência). Clique no cabeçalho para ordenar.</p>
+    <div class="tools"><input type="search" id="cq" placeholder="Buscar cliente…" aria-label="Buscar cliente"></div>
+    <div class="scroll"><table id="cTbl"></table></div>
+  </section>
+</div></div>
+</main>
+
+<main data-tab="dre">
+<div class="band" style="padding-bottom:0"><div class="wrap">
+  <div class="top">
+    <p class="lead" id="dLead" style="margin:0"></p>
+    <div class="ctrls"><div><label>Mês</label><div class="seg" id="dSeg"></div></div></div>
+  </div>
+</div></div>
+<div class="band" style="padding-block:18px 0"><div class="wrap"><div class="kpis" id="dKpis"></div></div></div>
+<div class="band"><div class="wrap">
+  <section>
+    <h2>DRE gerencial</h2>
+    <p class="sub">Regime de competência. AV% sobre a receita bruta. Clique num grupo para abrir as contas.</p>
+    <div class="tools"><button class="chip" id="dAll" aria-pressed="false">Abrir tudo</button></div>
+    <div class="scroll"><table id="dTbl"></table></div>
+  </section>
+</div></div>
+</main>
+<footer class="band" style="padding-top:0"><div class="wrap">Fonte: relatórios de pagamentos (ago, set, out), recebimentos (set) e DRE gerencial (set) de 2026. Grupos de despesa são um agrupamento proposto para leitura gerencial. Meses sem relatório aparecem como indisponíveis.</div></footer>
 <div class="tip" id="tip" hidden></div>
 
 <script>
 {
 const ROWS = [["2026-08", "Remuneração de Autônomos", "Despesas com colaboradores", 45722.35], ["2026-08", "Remuneração de Autônomos", "Despesas administrativas", 470.0], ["2026-08", "Antecipação de Lucros", "Carlos Henrique Do Amaral", 36000.0], ["2026-08", "ISS sobre Faturamento", "Despesas administrativas", 16955.63], ["2026-08", "Retenção - Darf 5952 - PIS/COFINS/CSLL", "Despesas administrativas", 8825.7], ["2026-08", "Aluguel", "Despesas administrativas", 7630.68], ["2026-08", "Combustíveis", "Veículos", 4785.63], ["2026-08", "Pró-labore", "Despesas administrativas", 4328.07], ["2026-08", "Honorários Advocatícios", "Despesas administrativas", 3500.0], ["2026-08", "Software / Licença de Uso", "Despesas administrativas", 3086.18], ["2026-08", "Remuneração de Estagiários", "Despesas com colaboradores", 2910.0], ["2026-08", "Salários", "Despesas com colaboradores", 2344.75], ["2026-08", "Impostos retidos em vendas", "Despesas administrativas", 1787.94], ["2026-08", "Honorários Contábeis", "Despesas administrativas", 1722.16], ["2026-08", "Manutenção de Equipamentos", "Despesas Operacionais", 1447.5], ["2026-08", "Manutenção de Equipamentos", "Despesas administrativas", 133.34], ["2026-08", "Manutenção de Veículos", "Veículos", 1046.0], ["2026-08", "Adiantamento Salarial", "Despesas com colaboradores", 1002.75], ["2026-08", "INSS sobre Pró-labore - GPS", "Despesas administrativas", 502.51], ["2026-08", "Descontos financeiros concedidos", "Despesas financeiras", 494.5], ["2026-08", "INSS sobre Salários - GPS", "Despesas com colaboradores", 485.79], ["2026-08", "Telefonia e Internet", "Despesas administrativas", 399.84], ["2026-08", "Seguros de Veículos", "Veículos", 384.86], ["2026-08", "Seguros de Equipamentos", "Despesas administrativas", 373.78], ["2026-08", "Materiais de Limpeza e de Higiene", "Despesas administrativas", 296.07], ["2026-08", "Brindes para Clientes", "Despesas administrativas", 286.8], ["2026-08", "Taxa de Lixo", "Despesas administrativas", 219.74], ["2026-08", "Tarifas DOC / TED", "Despesas financeiras", 198.5], ["2026-08", "Contribuição Sindical", "Despesas administrativas", 185.0], ["2026-08", "Estornos e Devoluções", "Estornos e Cancelamentos", 170.0], ["2026-08", "Materiais de Escritório", "Despesas administrativas", 160.0], ["2026-08", "Vigilância e Segurança Patrimonial", "Despesas administrativas", 137.0], ["2026-08", "FGTS e Multa de FGTS", "Despesas com colaboradores", 136.44], ["2026-08", "Energia Elétrica", "Despesas administrativas", 92.55], ["2026-08", "Seguro de Vida", "Despesas com colaboradores", 87.32], ["2026-08", "Exames Médicos", "Despesas com colaboradores", 59.9], ["2026-08", "Tarifas Bancárias", "Despesas financeiras", 52.61], ["2026-08", "Tarifas de Cartões de Crédito", "Despesas financeiras", 47.85], ["2026-08", "Tarifas de Boletos", "Despesas financeiras", 44.64], ["2026-08", "Materiais Aplicados na Prestação de Serviços", "Despesas Operacionais", 40.7], ["2026-08", "Taxas", "Despesas com colaboradores", 26.8], ["2026-08", "Tarifas", "Despesas financeiras", 1.41], ["2026-09", "Antecipação de Lucros", "Carlos Henrique Do Amaral", 48500.0], ["2026-09", "Antecipação de Lucros", "Taisa Nuani de Souza", 42000.0], ["2026-09", "Remuneração de Autônomos", "Despesas com colaboradores", 36823.54], ["2026-09", "Remuneração de Autônomos", "Despesas administrativas", 1560.0], ["2026-09", "Remuneração de Autônomos", "Despesas Operacionais", 132.3], ["2026-09", "Veículos", "Veículos", 24562.27], ["2026-09", "ISS sobre Faturamento", "Despesas administrativas", 15609.77], ["2026-09", "Impostos retidos em vendas", "Despesas administrativas", 11625.18], ["2026-09", "Retenção - Darf 5952 - PIS/COFINS/CSLL", "Despesas administrativas", 8154.83], ["2026-09", "Aluguel", "Despesas administrativas", 6723.18], ["2026-09", "Software / Licença de Uso", "Despesas administrativas", 3086.16], ["2026-09", "Software / Licença de Uso", "Despesas Operacionais", 720.0], ["2026-09", "Remuneração de Estagiários", "Despesas com colaboradores", 3240.0], ["2026-09", "Combustíveis", "Veículos", 3091.03], ["2026-09", "Pró-labore", "Despesas administrativas", 2885.38], ["2026-09", "Manutenção de Veículos", "Veículos", 1737.0], ["2026-09", "Honorários Contábeis", "Despesas administrativas", 1709.0], ["2026-09", "Salários", "Despesas com colaboradores", 1659.93], ["2026-09", "Simples Nacional - DAS", "Despesas administrativas", 1611.01], ["2026-09", "Honorários Advocatícios", "Despesas administrativas", 1500.0], ["2026-09", "Materiais Aplicados na Prestação de Serviços", "Despesas Operacionais", 1454.36], ["2026-09", "Honorários Financeiros", "Despesas administrativas", 1350.0], ["2026-09", "Adiantamento Salarial", "Despesas com colaboradores", 1002.75], ["2026-09", "Computadores e Periféricos", "Despesas administrativas", 930.0], ["2026-09", "Descontos financeiros concedidos", "Despesas financeiras", 721.5], ["2026-09", "Plano de Saúde Colaboradores", "Despesas administrativas", 550.0], ["2026-09", "INSS sobre Salários - GPS", "Despesas com colaboradores", 517.24], ["2026-09", "INSS sobre Pró-labore - GPS", "Despesas administrativas", 502.51], ["2026-09", "Custas Processuais", "Despesas administrativas", 500.0], ["2026-09", "Estacionamento", "Despesas administrativas", 410.0], ["2026-09", "Seguros de Veículos", "Veículos", 387.44], ["2026-09", "Telefonia e Internet", "Despesas administrativas", 383.51], ["2026-09", "Materiais de Limpeza e de Higiene", "Despesas administrativas", 296.07], ["2026-09", "Manutenção de Equipamentos", "Despesas Operacionais", 140.0], ["2026-09", "Manutenção de Equipamentos", "Despesas administrativas", 133.33], ["2026-09", "Taxa de Lixo", "Despesas administrativas", 219.74], ["2026-09", "Tarifas DOC / TED", "Despesas financeiras", 199.49], ["2026-09", "Água e Saneamento", "Despesas administrativas", 183.46], ["2026-09", "FGTS e Multa de FGTS", "Despesas com colaboradores", 164.39], ["2026-09", "Materiais de Escritório", "Despesas administrativas", 160.0], ["2026-09", "Brindes para Clientes", "Despesas administrativas", 140.0], ["2026-09", "Vigilância e Segurança Patrimonial", "Despesas administrativas", 137.0], ["2026-09", "Manutenção Predial", "Despesas administrativas", 120.0], ["2026-09", "Energia Elétrica", "Despesas administrativas", 90.22], ["2026-09", "Tarifas de Boletos", "Despesas financeiras", 46.7], ["2026-09", "Tarifas de Cartões de Crédito", "Despesas financeiras", 37.83], ["2026-09", "Taxas", "Despesas com colaboradores", 32.19], ["2026-09", "Bens de Pequeno Valor", "Despesas administrativas", 25.0], ["2026-09", "Multas pagas", "Despesas financeiras", 23.22], ["2026-09", "Tarifas Bancárias", "Despesas financeiras", 5.95], ["2026-09", "Tarifas", "Despesas financeiras", 1.41], ["2026-10", "Antecipação de Lucros", "Taisa Nuani de Souza", 25400.0], ["2026-10", "Antecipação de Lucros", "Carlos Henrique Do Amaral", 22200.0], ["2026-10", "Remuneração de Autônomos", "Despesas com colaboradores", 37746.4], ["2026-10", "Remuneração de Autônomos", "Despesas administrativas", 420.0], ["2026-10", "CSLL", "Despesas administrativas", 15842.29], ["2026-10", "ISS sobre Faturamento", "Despesas administrativas", 15776.17], ["2026-10", "Retenção - Darf 5952 - PIS/COFINS/CSLL", "Despesas administrativas", 7722.01], ["2026-10", "Aluguel", "Despesas administrativas", 6723.18], ["2026-10", "Pró-labore", "Despesas administrativas", 4328.07], ["2026-10", "Impostos retidos em vendas", "Despesas administrativas", 4013.12], ["2026-10", "Combustíveis", "Veículos", 3482.99], ["2026-10", "Software / Licença de Uso", "Despesas administrativas", 3086.17], ["2026-10", "Simples Nacional - DAS", "Despesas administrativas", 2775.01], ["2026-10", "Honorários Contábeis", "Despesas administrativas", 2359.0], ["2026-10", "Salários", "Despesas com colaboradores", 1714.99], ["2026-10", "Honorários Advocatícios", "Despesas administrativas", 1621.0], ["2026-10", "Manutenção de Veículos", "Veículos", 1526.0], ["2026-10", "Remuneração de Estagiários", "Despesas com colaboradores", 1380.0], ["2026-10", "Honorários Financeiros", "Despesas administrativas", 1350.0], ["2026-10", "Lanches e Refeições", "Despesas administrativas", 980.82], ["2026-10", "Materiais Aplicados na Prestação de Serviços", "Despesas Operacionais", 677.25], ["2026-10", "INSS sobre Salários - GPS", "Despesas com colaboradores", 522.68], ["2026-10", "INSS sobre Pró-labore - GPS", "Despesas administrativas", 502.51], ["2026-10", "Descontos financeiros concedidos", "Despesas financeiras", 502.5], ["2026-10", "Manutenção Predial", "Despesas administrativas", 400.0], ["2026-10", "Seguros de Veículos", "Veículos", 390.66], ["2026-10", "Telefonia e Internet", "Despesas administrativas", 369.84], ["2026-10", "Manutenção de Equipamentos", "Despesas Operacionais", 140.0], ["2026-10", "Manutenção de Equipamentos", "Despesas administrativas", 133.33], ["2026-10", "Taxa de Lixo", "Despesas administrativas", 219.74], ["2026-10", "Tarifas DOC / TED", "Despesas financeiras", 189.0], ["2026-10", "FGTS e Multa de FGTS", "Despesas com colaboradores", 169.23], ["2026-10", "Vigilância e Segurança Patrimonial", "Despesas administrativas", 137.0], ["2026-10", "Energia Elétrica", "Despesas administrativas", 84.28], ["2026-10", "Tarifas de Boletos", "Despesas financeiras", 42.71], ["2026-10", "Tarifas de Boletos", "Receitas Financeiras", 1.99], ["2026-10", "Tarifas de Cartões de Crédito", "Despesas financeiras", 30.03], ["2026-10", "Taxas", "Despesas com colaboradores", 26.7], ["2026-10", "Tarifas", "Despesas financeiras", 1.41]];
+const REC = [["2026-09", "HVC - Hospital Veterinário Central", "PETLOVE", 33254.47], ["2026-09", "HVC - Hospital Veterinário Central", "Receitas Clinica", 7395.0], ["2026-09", "HVC - Hospital Veterinário Central", "PLANO PETVETER", 1152.0], ["2026-09", "HVC - Hospital Veterinário Central", "DOG LIFE", 173.46], ["2026-09", "Maison Chien", "PETLOVE", 24273.36], ["2026-09", "Maison Chien", "PLANO PETVETER", 6210.0], ["2026-09", "Maison Chien", "Receitas Clinica", 4387.45], ["2026-09", "HVI - Hospital Veterinário Intensiva", "PETLOVE", 26754.22], ["2026-09", "HVI - Hospital Veterinário Intensiva", "PLANO PETVETER", 2306.0], ["2026-09", "HVI - Hospital Veterinário Intensiva", "Receitas Clinica", 1616.32], ["2026-09", "HVI - Hospital Veterinário Intensiva", "PLANO PET MAIS VIDA", 290.0], ["2026-09", "Maestro Cão", "PETLOVE", 17029.86], ["2026-09", "Maestro Cão", "Receitas Clinica", 9656.25], ["2026-09", "Maestro Cão", "PLANO PETVETER", 826.0], ["2026-09", "VipVet", "Receitas Clinica", 24768.6], ["2026-09", "Dog center", "PETLOVE", 15428.86], ["2026-09", "Dog center", "Receitas Clinica", 2673.0], ["2026-09", "Binho", "Receitas Clinica", 17755.0], ["2026-09", "Binho", "PETLOVE", 126.42], ["2026-09", "Vetscan", "Receitas Clinica", 8087.11], ["2026-09", "Vetscan", "PETLOVE", 3746.36], ["2026-09", "Vetscan", "PLANO PETVETER", 3098.0], ["2026-09", "Vetscan", "DOG LIFE", 173.43], ["2026-09", "Saúde Animal", "Receitas Clinica", 6671.5], ["2026-09", "Saúde Animal", "PETLOVE", 3761.07], ["2026-09", "Saúde Animal", "PLANO PETVETER", 136.0], ["2026-09", "CSM Clinica Veterinária", "PETLOVE", 6279.05], ["2026-09", "CSM Clinica Veterinária", "Receitas Clinica", 1306.87], ["2026-09", "Geovet", "PETLOVE", 6215.9], ["2026-09", "Geovet", "Receitas Clinica", 581.58], ["2026-09", "Geovet", "PLANO PETVETER", 146.0], ["2026-09", "DA VINCI", "PLANO PETVETER", 4076.0], ["2026-09", "DA VINCI", "Receitas Clinica", 2635.0], ["2026-09", "DA VINCI", "DOG LIFE", 173.46], ["2026-09", "Clinicas não identificadas", "PETLOVE", 4614.3], ["2026-09", "Clinicas não identificadas", "PLANO PETVETER", 1750.0], ["2026-09", "Clinicas não identificadas", "Receitas Clinica", 190.0], ["2026-09", "Onsen", "Receitas Clinica", 5365.0], ["2026-09", "Au Miau", "PETLOVE", 3271.23], ["2026-09", "Au Miau", "Receitas Clinica", 575.0], ["2026-09", "Au Miau", "PLANO PETVETER", 322.0], ["2026-09", "Vetcenter PORTÃO", "PETLOVE", 3281.8], ["2026-09", "Vetcenter PORTÃO", "Receitas Clinica", 780.0], ["2026-09", "CAJURU CLINICA VETERINÁRIA", "Receitas Clinica", 3165.0], ["2026-09", "CAJURU CLINICA VETERINÁRIA", "PETLOVE", 442.5], ["2026-09", "Ágape", "PETLOVE", 2091.24], ["2026-09", "Ágape", "Receitas Clinica", 600.0], ["2026-09", "Ágape", "DOG LIFE", 254.0], ["2026-09", "Vita Clinica Veterinária", "Receitas Clinica", 2475.0], ["2026-09", "Vita Clinica Veterinária", "PLANO PETVETER", 442.0], ["2026-09", "Cantinho dos Bichos SJP", "Receitas Clinica", 2880.0], ["2026-09", "Vetcenter CHAMPAGNAT", "PETLOVE", 2612.76], ["2026-09", "Pet Sete", "PETLOVE", 2180.79], ["2026-09", "Pet Sete", "PLANO PETVETER", 136.0], ["2026-09", "Domiciliar", "Receitas Clinica", 2312.66], ["2026-09", "Animalis", "PETLOVE", 1622.5], ["2026-09", "Grand Champ", "Receitas Clinica", 1550.0], ["2026-09", "Essência do cão", "Receitas Clinica", 1300.0], ["2026-09", "Essência do cão", "PETLOVE", 126.42], ["2026-09", "Estação Vet", "PETLOVE", 948.18], ["2026-09", "Estação Vet", "Receitas Clinica", 200.0], ["2026-09", "Super Pet Rebouças", "Receitas Clinica", 849.09], ["2026-09", "Super Pet Rebouças", "PLANO PETVETER", 234.0], ["2026-09", "BigPets", "PETLOVE", 790.17], ["2026-09", "BigPets", "PLANO PETVETER", 146.0], ["2026-09", "CVC Clínica Veterinário Colombo", "Receitas Clinica", 875.0], ["2026-09", "Exclusiva Pet", "PETLOVE", 695.34], ["2026-09", "Lacorst", "PETLOVE", 347.67], ["2026-09", "Lacorst", "PLANO PETVETER", 292.0], ["2026-09", "Latvet", "PETLOVE", 474.09], ["2026-09", "Latvet", "PLANO PETVETER", 136.0], ["2026-09", "CMB Centro Medico Boqueirão", "Receitas Clinica", 600.0], ["2026-09", "VetKin", "PETLOVE", 532.02], ["2026-09", "Ana Soder Vet Care", "Receitas Clinica", 510.0], ["2026-09", "SANJOVET SJP", "Receitas Clinica", 500.0], ["2026-09", "Bicho do Paraná", "PETLOVE", 474.09], ["2026-09", "Picuxas", "PETLOVE", 442.5], ["2026-09", "Ninapet", "PETLOVE", 442.47], ["2026-09", "FIKA - Centro de Longevidade Veterinário", "PETLOVE", 405.6], ["2026-09", "Zoo Show", "Receitas Clinica", 375.0], ["2026-09", "LaSantéVet", "Receitas Clinica", 350.0], ["2026-09", "Nugvet", "Receitas Clinica", 340.0], ["2026-09", "Emporium Odonto Pets", "PETLOVE", 252.84], ["2026-09", "Salutare", "PETLOVE", 252.84], ["2026-09", "Vetlu", "PETLOVE", 221.25], ["2026-09", "TEMPLO DO PET", "PETLOVE", 221.25], ["2026-09", "Familia Pet", "PETLOVE", 221.25], ["2026-09", "Maria Clara Clinica Veterinária", "PETLOVE", 221.25], ["2026-09", "OdontoZoo CWB", "Receitas Clinica", 200.0], ["2026-09", "VET LIFE", "PETLOVE", 189.63], ["2026-09", "PET WISE RESORT", "Receitas Clinica", 175.0], ["2026-09", "Miola Pet", "Receitas Clinica", 173.45], ["2026-09", "Dra Coruja", "Receitas Clinica", 173.45], ["2026-09", "PET PLANCE", "Receitas Clinica", 170.0], ["2026-09", "Ortopedia360", "Receitas Clinica", 170.0], ["2026-09", "Dermatovet", "Receitas Clinica", 153.62], ["2026-09", "Estornos e Devoluções", "Estornos e Cancelamentos", 143.95], ["2026-09", "PRONTOVET", "PLANO PETVETER", 136.0], ["2026-09", "Petguard", "PETLOVE", 126.42], ["2026-09", "Odontocão", "PETLOVE", 126.42], ["2026-09", "Rendimentos de Aplicações", "Receitas Financeiras", 0.73]];
+const DRE = {"2026-09": [["01", "Receitas Operacionais", 196022.6], ["01.1", "Receita de Vendas de Produtos e Serviços", 196022.6], [null, "Ágape", 1262.94], [null, "Ana Soder Vet Care", 1622.5], [null, "Animalis", 442.5], [null, "Au Miau", 865.25], [null, "Bicho do Paraná", 126.42], [null, "Binho", 10055.0], [null, "CAJURU CLINICA VETERINÁRIA", 4026.25], [null, "Campo Alto", 288.0], [null, "Cantinho dos Bichos SJP", 1775.0], [null, "CEMEVETSJP", 254.0], [null, "Clinicas não identificadas", 5385.88], [null, "CMB Centro Medico Boqueirão", 200.0], [null, "CSM Clinica Veterinária", 8888.14], [null, "CVC Clínica Veterinário Colombo", 350.0], [null, "DA VINCI", 6621.92], [null, "Dermatovet", 380.0], [null, "Dog center", 8559.41], [null, "Domiciliar", 2826.0], [null, "EMPORIO RURAL", 220.0], [null, "Essência do cão", 530.0], [null, "Estação Vet", 468.05], [null, "Familia Pet", 612.0], [null, "Geovet", 783.92], [null, "HVC - Hospital Veterinário Central", 25133.35], [null, "HVI - Hospital Veterinário Intensiva", 15131.34], [null, "Lacorst", 1734.0], [null, "LaSantéVet", 350.0], [null, "Latvet", 569.26], [null, "Maestro Cão", 12915.89], [null, "Maison Chien", 24487.18], [null, "Miola Pet", 680.0], [null, "Ninapet", 149.67], [null, "Nugvet", 340.0], [null, "Odontocão", 534.84], [null, "Onsen", 2320.0], [null, "PET PLANCE", 215.0], [null, "Pet Sete", 1105.23], [null, "PET WISE RESORT", 175.0], [null, "Salutare", 877.67], [null, "Santo Dog", 300.0], [null, "São Francisco de Assis Mercês", 760.0], [null, "Saúde Animal", 8319.16], [null, "SAUS Clínica Veterinária", 4890.0], [null, "Super Pet Rebouças", 680.0], [null, "Vetcenter CHAMPAGNAT", 316.05], [null, "Vetcenter PORTÃO", 632.13], [null, "VetKin", 170.0], [null, "Vetscan", 10263.65], [null, "VipVet", 21425.0], [null, "Vita Clinica Veterinária", 3355.0], [null, "Zoo Show", 1650.0], ["01.2", "Receita de Fretes e Entregas", 0.0], ["01T", "Receita Bruta de Vendas", 196022.6], ["02", "Deduções da Receita Bruta", -46128.6], ["02.1", "Impostos Sobre Vendas", -46128.6], [null, "CSLL", -15842.29], [null, "Impostos retidos em vendas", -4013.12], [null, "ISS sobre Faturamento", -15776.17], [null, "Retenção - Darf 5952 - PIS/COFINS/CSLL", -7722.01], [null, "Simples Nacional - DAS", -2775.01], ["02.2", "Comissões Sobre Vendas", 0.0], ["02.3", "Descontos Incondicionais", 0.0], ["02.4", "Devoluções de Vendas", 0.0], ["02T", "Receita Líquida de Vendas", 149894.0], ["03", "Custos Operacionais", -1453.15], ["03.1", "Custo dos Serviços Prestados", 0.0], [null, "Custo dos produtos vendidos", 0.0], ["03.2", "Custo dos Serviços Prestados", -1453.15], [null, "Materiais Aplicados na Prestação de Serviços", -1453.15], ["03T", "Lucro Bruto", 148440.85], ["04", "Despesas Operacionais", -75268.39], ["04.1", "Despesas Comerciais", -140.0], [null, "Brindes para Clientes", -140.0], ["04.2", "Despesas Administrativas", -21148.84], [null, "Água e Saneamento", -103.46], [null, "Aluguel", -8173.18], [null, "Bens de Pequeno Valor", -25.0], [null, "Custas Processuais", -500.0], [null, "Energia Elétrica", -84.28], [null, "Estacionamento", -280.0], [null, "Honorários Advocatícios", -1621.0], [null, "Honorários Contábeis", -1709.0], [null, "Honorários Financeiros", -1350.0], [null, "Lanches e Refeições", -903.0], [null, "Manutenção Predial", -120.0], [null, "Salários", -1714.99], [null, "Software / Licença de Uso", -3806.16], [null, "Taxa de Lixo", -219.74], [null, "Taxas", -32.19], [null, "Telefonia e Internet", -369.84], [null, "Vigilância e Segurança Patrimonial", -137.0], ["04.3", "Despesas Operacionais", -46904.31], [null, "Combustíveis", -3617.81], [null, "Manutenção de Veículos", -1140.0], [null, "Remuneração de Autônomos", -38515.84], [null, "Remuneração de Estagiários", -3240.0], [null, "Seguros de Veículos", -390.66], ["04.4", "Despesas com Colaboradores", -7075.24], [null, "Adiantamento Salarial", -1002.75], [null, "FGTS e Multa de FGTS", -169.23], [null, "INSS sobre Pró-labore - GPS", -502.51], [null, "INSS sobre Salários - GPS", -522.68], [null, "Plano de Saúde Colaboradores", -550.0], [null, "Pró-labore", -4328.07], ["05", "Outras Receitas e Despesas Não Operacionais", 0.0], ["05.1", "Outras Receitas Não Operacionais", 0.0], ["05.2", "Outras Despesas Não Operacionais", 0.0], ["05T", "Lucro / Prejuízo Operacional", 73172.46], ["06", "Receitas e Despesas Financeiras", 500.98], ["06.1", "Receitas e Rendimentos Financeiros", 1521.83], [null, "Descontos financeiros obtidos", 1450.0], [null, "Juros recebidos", 45.11], [null, "Multas recebidas", 25.99], [null, "Rendimentos de Aplicações", 0.73], ["06.2", "Despesas Financeiras", -1020.85], [null, "Descontos financeiros concedidos", -502.5], [null, "Multas pagas", -24.43], [null, "Tarifas", -203.95], [null, "Tarifas Bancárias", -5.95], [null, "Tarifas de Boletos", -46.7], [null, "Tarifas de Cartões de Crédito", -37.83], [null, "Tarifas DOC / TED", -199.49], ["06T", "Lucro / Prejuízo Líquido", 73673.44], ["07", "Despesas com Investimentos", -25492.27], ["07.1", "Investimentos em Imobilizado", -25492.27], [null, "Computadores e Periféricos", -930.0], [null, "Veículos", -24562.27], ["07T", "Lucro / Prejuízo Final", 48181.17]]};
 const MONTHS = [['2026-08','Ago','agosto'],['2026-09','Set','setembro'],['2026-10','Out','outubro']];
 const GROUPS = [
   ['Distribuição de lucros','var(--red)',['Antecipação de Lucros']],
@@ -244,6 +366,7 @@ function hideTip(){tip.hidden=true;}
 // evolution stacked columns
 const evo=document.getElementById('evo');
 function drawEvo(){
+  if(!evo.clientWidth) return;
   const W=evo.clientWidth,H=evo.clientHeight, ml=56,mr=8,mt=26,mb=30;
   const data=MONTHS.map(m=>GROUPS.map(([g])=>[g,sum(r=>r[0]===m[0]&&grpOf(r[1])===g)]));
   const tots=data.map(d=>d.reduce((a,x)=>a+x[1],0));
@@ -277,6 +400,7 @@ document.getElementById('legend').onclick=e=>{const b=e.target.closest('button')
 // waterfall bridge
 const wf=document.getElementById('wf');
 function drawWf(){
+  if(!wf.clientWidth) return;
   let a,b,la,lb;
   if(isAll()||cmpKey()==null){ a='2026-08'; b=isAll()?'2026-10':S.m; if(a===b){b='2026-09';} la='Ago'; lb=MONTHS[mIdx[b]][1]; }
   const fA = cmpKey()&&!isAll() ? (f=>vCmp(f)) : (f=>sum(r=>r[0]===a&&f(r)));
@@ -376,11 +500,195 @@ tbl.onclick=e=>{
   const tr=e.target.closest('tr.cat'); if(tr){const k=tr.dataset.k; S.open.has(k)?S.open.delete(k):S.open.add(k); table();}
 };
 
+// ===== shared: month availability, segmented month picker
+const RECM = [...new Set(REC.map(r=>r[0]))], DREM = Object.keys(DRE);
+const T2 = {m: DREM[DREM.length-1]||'2026-09'};
+function monthSeg(el, avail, key, cb){
+  el.innerHTML = MONTHS.map(m=>`<button data-m="${m[0]}" aria-pressed="${T2[key]===m[0]}" ${avail.includes(m[0])?'':'disabled title="Relatório ainda não enviado"'}>${m[1]}</button>`).join('');
+  el.onclick = e=>{const b=e.target.closest('button'); if(!b||b.disabled) return; T2[key]=b.dataset.m; cb();};
+}
+const mName = k => MONTHS[mIdx[k]][2];
+const dv = (m,code) => { const r=(DRE[m]||[]).find(x=>x[0]===code); return r?r[2]:0; };
+const pctA = (v,b) => b? (v/b*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%' : '–';
+const kpiHtml = (n,v,sub,cls='') => `<div class="kpi ${cls}"><h3>${n}</h3><div class="v">${v}</div>${sub||''}</div>`;
+const recOf = m => REC.filter(r=>r[0]===m);
+const NONCLIENT = ['Estornos e Devoluções','Rendimentos de Aplicações'];
+const CHC = {'PETLOVE':'#1f4e79','Receitas Clinica':'#2a8c82','PLANO PETVETER':'#d99a00','DOG LIFE':'#7a5195','PLANO PET MAIS VIDA':'#c49a7e'};
+const chc = c => CHC[c]||'#b5b5b5';
+
+// generic horizontal bridge (waterfall): items {l, v, total:bool}
+function bridge(el, items){
+  const W=el.clientWidth,H=el.clientHeight; if(!W) return; const narrow=W<480;
+  const ml=narrow?118:190, mr=narrow?74:96, n=items.length, rh=H/n, bh=Math.min(22,rh*0.62);
+  let run=0, hi=0; items.forEach(it=>{ if(it.total) run=it.v; else run+=it.v; hi=Math.max(hi,run,it.total?it.v:0); });
+  const x=v=>ml+(W-ml-mr)*Math.max(v,0)/hi; let s='', yy=0; run=0;
+  items.forEach((it,i)=>{
+    const cy=yy+rh/2; let x0,x1,col,lab;
+    if(it.total){x0=x(0);x1=x(it.v);col=it.color||'var(--ink)';lab=fmtK(it.v);run=it.v;}
+    else{x0=x(run);run+=it.v;x1=x(run);col=it.v>=0?'var(--down)':'var(--up)';lab=(it.v>=0?'+':'−')+fmtK(Math.abs(it.v));
+      s+=`<line x1="${x0}" x2="${x0}" y1="${yy-rh*0.25}" y2="${yy+rh*0.25}" stroke="var(--mute)" stroke-dasharray="2 2"/>`;}
+    s+=`<text x="${ml-10}" y="${cy+4}" text-anchor="end" ${it.total?'font-weight="800"':''}>${esc(narrow&&it.s?it.s:it.l)}</text><rect x="${Math.min(x0,x1)}" y="${cy-bh/2}" width="${Math.max(Math.abs(x1-x0),1.5)}" height="${bh}" fill="${col}"/><text x="${Math.max(x0,x1)+6}" y="${cy+4}" ${it.total?'font-weight="800"':''}>${lab}${it.p?` <tspan fill="var(--mute)" font-weight="400">${it.p}</tspan>`:''}</text>`;
+    yy+=rh;
+  });
+  el.innerHTML=`<svg>${s}</svg>`;
+}
+
+// ===== RESULTADO
+const rBridgeEl=document.getElementById('rBridge'), rCashEl=document.getElementById('rCash');
+function dreItems(m){
+  const rb=dv(m,'01T'), p=v=>pctA(v,rb);
+  return [
+    {l:'Receita bruta',v:rb,total:1,color:'var(--in)'},
+    {l:'Impostos sobre vendas',s:'Impostos',v:dv(m,'02')},
+    {l:'Custos dos serviços',s:'Custos',v:dv(m,'03')},
+    {l:'Despesas operacionais',s:'Desp. operac.',v:dv(m,'04.3')},
+    {l:'Despesas administrativas',s:'Desp. admin.',v:dv(m,'04.2')},
+    {l:'Despesas com colaboradores',s:'Colaboradores',v:dv(m,'04.4')},
+    {l:'Despesas comerciais',s:'Comerciais',v:dv(m,'04.1')},
+    {l:'Resultado financeiro',s:'Financeiro',v:dv(m,'06')+dv(m,'05')},
+    {l:'Lucro líquido',v:dv(m,'06T'),total:1,p:p(dv(m,'06T'))},
+    {l:'Investimentos',v:dv(m,'07')},
+    {l:'Lucro final',v:dv(m,'07T'),total:1,color:'var(--red)',p:p(dv(m,'07T'))},
+  ].filter(it=>it.total||Math.abs(it.v)>=0.01);
+}
+function drawRBridge(){ bridge(rBridgeEl, dreItems(T2.m)); }
+function drawRCash(){
+  const el=rCashEl, W=el.clientWidth,H=el.clientHeight; if(!W) return;
+  const ml=56,mr=8,mt=34,mb=30;
+  const d=MONTHS.map(m=>({m, i:RECM.includes(m[0])?REC.filter(r=>r[0]===m[0]).reduce((a,r)=>a+r[3],0):null, o:sum(r=>r[0]===m[0])}));
+  const max=Math.ceil(Math.max(...d.map(x=>Math.max(x.i||0,x.o)))/50000)*50000;
+  const y=v=>mt+(H-mt-mb)*(1-v/max), step=(W-ml-mr)/3, bw=Math.min(46,step*0.28);
+  let s='';
+  for(let v=0;v<=max;v+=100000) s+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${ml-8}" y="${y(v)+4}" text-anchor="end" fill="var(--mute)">${v/1000} mil</text>`;
+  d.forEach((x,k)=>{
+    const cx=ml+step*k+step/2, sel=x.m[0]===T2.m;
+    if(x.i!=null) s+=`<rect x="${cx-bw-2}" y="${y(x.i)}" width="${bw}" height="${y(0)-y(x.i)}" fill="var(--in)"/>`;
+    else s+=`<rect x="${cx-bw-2}" y="${y(max*0.35)}" width="${bw}" height="${y(0)-y(max*0.35)}" fill="none" stroke="var(--mute)" stroke-dasharray="4 3"/><text x="${cx-bw/2-2}" y="${y(max*0.35)+18}" text-anchor="middle" fill="var(--mute)" font-size="11">sem</text><text x="${cx-bw/2-2}" y="${y(max*0.35)+32}" text-anchor="middle" fill="var(--mute)" font-size="11">dados</text>`;
+    s+=`<rect x="${cx+2}" y="${y(x.o)}" width="${bw}" height="${y(0)-y(x.o)}" fill="var(--red)"/>`;
+    if(x.i!=null){const sd=x.i-x.o; s+=`<text x="${cx}" y="${Math.min(y(x.i),y(x.o))-10}" text-anchor="middle" font-weight="800" fill="${sd>=0?'var(--down)':'var(--up)'}">${sd>=0?'+':'−'}${fmtK(Math.abs(sd))}</text>`;}
+    s+=`<text x="${cx}" y="${H-8}" text-anchor="middle" font-weight="${sel?800:400}" ${sel?'fill="var(--red)"':''}>${x.m[1]}/26</text>`;
+  });
+  el.innerHTML=`<svg>${s}</svg>`;
+}
+function renderResultado(){
+  const m=T2.m; monthSeg(document.getElementById('rSeg'), DREM, 'm', ()=>{renderResultado();});
+  const rb=dv(m,'01T'), ll=dv(m,'06T'), lf=dv(m,'07T');
+  const ent=RECM.includes(m)?recOf(m).reduce((a,r)=>a+r[3],0):null, sai=sum(r=>r[0]===m);
+  const luc=sum(r=>r[0]===m&&r[1]==='Antecipação de Lucros');
+  const flat=t=>`<span class="d flat">${t}</span>`;
+  document.getElementById('rLead').innerHTML=`Em ${mName(m)}, a receita bruta foi de <b>${fmt.format(rb)}</b> e o lucro final ficou em <b>${fmt.format(lf)}</b>, margem de ${pctA(lf,rb)}. ${ent!=null?`No caixa, entraram ${fmtK(ent)} e saíram ${fmtK(sai)}, saldo ${ent-sai>=0?'positivo':'negativo'} de ${fmtK(Math.abs(ent-sai))}.`:''}`;
+  document.getElementById('rKpis').innerHTML=[
+    kpiHtml('Receita bruta',fmt.format(rb),flat('competência'),'main'),
+    kpiHtml('Lucro líquido',fmt.format(ll),flat('margem '+pctA(ll,rb))),
+    kpiHtml('Lucro final',fmt.format(lf),flat('margem '+pctA(lf,rb))),
+    kpiHtml('Entradas de caixa',ent!=null?fmt.format(ent):'–',flat(ent!=null?'recebido no mês':'sem relatório')),
+    kpiHtml('Saídas de caixa',fmt.format(sai),flat('pago no mês')),
+    kpiHtml('Saldo de caixa',ent!=null?fmt.format(ent-sai):'–',ent!=null?`<span class="d ${ent-sai>=0?'down':'up'}">${pctA(ent-sai,ent)} das entradas</span>`:flat('sem relatório')),
+  ].join('');
+  document.getElementById('rDreSub').textContent=`DRE gerencial de ${mName(m)}: o que sobra da receita bruta depois de cada grupo de despesa.`;
+  drawRBridge(); drawRCash();
+  const mx=Math.max(lf,luc,1);
+  document.getElementById('rLuc').innerHTML=`
+    <div class="cmpbar"><span>Lucro final (DRE)</span><div class="t"><i style="width:${lf/mx*58}%;background:var(--ink)"></i><span>${fmtK(lf)}</span></div></div>
+    <div class="cmpbar"><span>Lucros distribuídos</span><div class="t"><i style="width:${luc/mx*58}%;background:var(--red)"></i><span>${fmtK(luc)}</span></div></div>
+    <p class="note">${luc>lf?`As retiradas de ${mName(m)} superaram o lucro do mês em ${fmtK(luc-lf)}: a diferença sai de resultados acumulados ou do caixa.`:`As retiradas ficaram dentro do lucro do mês, com sobra de ${fmtK(lf-luc)}.`}</p>`;
+  // competência x caixa table
+  const impD=-dv(m,'02'), i=mIdx[m], nx=MONTHS[i+1]?MONTHS[i+1][0]:null;
+  const impPaid=sum(r=>r[0]===m&&grpOf(r[1])==='Impostos'), impNext=nx?sum(r=>r[0]===nx&&grpOf(r[1])==='Impostos'):null;
+  const opD=-(dv(m,'03')+dv(m,'04')), opPaid=sum(r=>r[0]===m&&r[1]!=='Antecipação de Lucros'&&grpOf(r[1])!=='Impostos'&&!['Veículos','Computadores e Periféricos'].includes(r[1]));
+  const invD=-dv(m,'07'), invPaid=sum(r=>r[0]===m&&['Veículos','Computadores e Periféricos'].includes(r[1]));
+  const rows=[['Receita / recebimentos',rb,ent],['Impostos sobre vendas',impD,impPaid],['Custos e despesas',opD,opPaid],['Investimentos',invD,invPaid],['Distribuição de lucros',null,luc]];
+  document.getElementById('rRec').innerHTML=`<thead><tr><th>Linha</th><th>Competência (DRE)</th><th>Caixa (realizado)</th><th>Diferença</th></tr></thead><tbody>${rows.map(([n,a,b])=>`<tr><td>${n}</td><td>${a==null?'fora da DRE':fmt.format(a)}</td><td>${b==null?'–':fmt.format(b)}</td><td>${a==null||b==null?'–':fmt.format(b-a)}</td></tr>`).join('')}</tbody>`;
+  const ins=[];
+  if(ent!=null) ins.push(`Recebido no caixa (${fmtK(ent)}) ficou ${ent>rb?'acima':'abaixo'} da receita da DRE (${fmtK(rb)}) em ${fmtK(Math.abs(ent-rb))}: parte do que entrou em ${mName(m)} se refere a serviços de meses anteriores.`);
+  if(impNext!=null&&Math.abs(impNext-impD)<1) ins.push(`Os impostos da competência de ${mName(m)} (${fmt.format(impD)}) foram pagos em ${mName(nx)}: o valor pago lá é idêntico.`);
+  if(invD) ins.push(`Os investimentos do mês (${fmtK(invD)}, compra de veículo e equipamentos) ficam abaixo do lucro líquido na DRE, por isso o lucro final é menor que o líquido.`);
+  document.getElementById('rIns').innerHTML=ins.map(x=>`<li>${x}</li>`).join('');
+}
+
+// ===== RECEBIMENTOS
+const C={m:RECM[RECM.length-1]||'2026-09', sort:['v',-1], q:''};
+function renderReceb(){
+  monthSeg(document.getElementById('cSeg'), RECM, 'cm', ()=>{C.m=T2.cm; renderReceb();}); T2.cm=C.m;
+  [...document.getElementById('cSeg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===C.m));
+  const rows=recOf(C.m), tot=rows.reduce((a,r)=>a+r[3],0);
+  const cl={}; rows.filter(r=>!NONCLIENT.includes(r[1])).forEach(r=>{(cl[r[1]]??={n:r[1],v:0,ch:{}}); cl[r[1]].v+=r[3]; cl[r[1]].ch[r[2]]=(cl[r[1]].ch[r[2]]||0)+r[3];});
+  const list=Object.values(cl).sort((a,b)=>b.v-a.v), ctot=list.reduce((a,c)=>a+c.v,0);
+  const chs={}; rows.forEach(r=>chs[r[2]]=(chs[r[2]]||0)+r[3]); const chl=Object.entries(chs).sort((a,b)=>b[1]-a[1]);
+  const top5=list.slice(0,5).reduce((a,c)=>a+c.v,0), top10=list.slice(0,10).reduce((a,c)=>a+c.v,0);
+  const half=(()=>{let a=0;for(let i=0;i<list.length;i++){a+=list[i].v;if(a>=ctot/2)return i+1;}})();
+  document.getElementById('cLead').innerHTML=`Em ${mName(C.m)} entraram <b>${fmt.format(tot)}</b> de ${list.length} clientes. ${esc(chl[0][0])} respondeu por ${pctA(chl[0][1],tot)} do recebido, e ${half} clientes somam metade do total.`;
+  const avgT=ctot/list.length;
+  document.getElementById('cKpis').innerHTML=[
+    kpiHtml('Total recebido',fmt.format(tot),'<span class="d flat">'+mName(C.m)+'</span>','main'),
+    kpiHtml('Clientes pagantes',String(list.length),'<span class="d flat">com recebimento no mês</span>'),
+    kpiHtml('Média por cliente',fmt.format(avgT),'<span class="d flat">mediana '+fmtK(list[Math.floor(list.length/2)].v)+'</span>'),
+    kpiHtml('Top 5 clientes',pctA(top5,ctot),'<span class="d flat">'+fmtK(top5)+'</span>'),
+    kpiHtml('Top 10 clientes',pctA(top10,ctot),'<span class="d flat">'+fmtK(top10)+'</span>'),
+  ].join('');
+  const mx=list[0].v; let acc=0;
+  document.getElementById('cTop').innerHTML=list.slice(0,15).map(c=>{acc+=c.v; return `<div class="bar" style="cursor:default"><span class="n" title="${esc(c.n)}">${esc(c.n)}</span><span class="track">${Object.entries(c.ch).sort((a,b)=>b[1]-a[1]).reduce((o,[ch,v])=>{o.s+=`<i title="${esc(ch)}: ${fmt.format(v)}" style="left:${o.x}%;width:${v/mx*100}%;background:${chc(ch)}"></i>`;o.x+=v/mx*100;return o;},{s:'',x:0}).s}</span><span class="val">${fmtK(c.v)}</span><span class="d flat">${pctA(acc,ctot)}</span></div>`;}).join('');
+  document.getElementById('cCh').innerHTML=`<div class="meter">${chl.map(([c,v])=>`<i title="${esc(c)}" style="width:${v/tot*100}%;background:${chc(c)}"></i>`).join('')}</div>`+chl.map(([c,v])=>`<div class="chrow"><span class="sw" style="background:${chc(c)}"></span><span>${esc(c)}</span><b>${fmt.format(v)}</b><span class="d flat">${pctA(v,tot)}</span></div>`).join('');
+  document.getElementById('cConc').innerHTML=`<div class="big">${half} clientes</div><p class="note" style="margin-top:4px">concentram 50% do recebido de ${mName(C.m)}. Os 3 maiores (${list.slice(0,3).map(c=>esc(c.n)).join(', ')}) somam ${pctA(list.slice(0,3).reduce((a,c)=>a+c.v,0),ctot)}.</p>`;
+  cTable(list);
+}
+function cTable(list){
+  const m=C.m, dre=(DRE[m]||[]); const i0=dre.findIndex(x=>x[0]==='01.1'), i1=dre.findIndex(x=>x[0]==='01.2');
+  const fat={}; if(i0>=0) dre.slice(i0+1,i1).forEach(x=>fat[x[1]]=x[2]);
+  const names=[...new Set([...list.map(c=>c.n),...Object.keys(fat)])];
+  const byN=Object.fromEntries(list.map(c=>[c.n,c]));
+  const chans=Object.keys(CHC).filter(ch=>list.some(c=>c.ch[ch]));
+  let data=names.map(n=>({n,v:byN[n]?.v||0,ch:byN[n]?.ch||{},f:fat[n]??null})).filter(d=>!C.q||d.n.toLowerCase().includes(C.q));
+  const [k,dir]=C.sort; const g=d=>k==='n'?d.n:k==='f'?(d.f??-1):k==='d'?(d.v-(d.f||0)):k==='v'?d.v:(d.ch[k]||0);
+  data.sort((a,b)=>{const x=g(a),y=g(b);return typeof x==='string'?x.localeCompare(y)*dir:(x-y)*dir;});
+  const ar=s=>C.sort[0]===s?(dir>0?' ▲':' ▼'):'';
+  const T={v:data.reduce((a,d)=>a+d.v,0),f:data.reduce((a,d)=>a+(d.f||0),0)};
+  document.getElementById('cTbl').innerHTML=`<thead><tr><th data-s="n">Cliente${ar('n')}</th>${chans.map(c=>`<th data-s="${esc(c)}" class="hide-s">${esc(c)}${ar(c)}</th>`).join('')}<th data-s="v" class="sel">Recebido${ar('v')}</th><th data-s="f">Faturado DRE${ar('f')}</th><th data-s="d">Diferença${ar('d')}</th></tr></thead><tbody>${data.map(d=>`<tr><td>${esc(d.n)}</td>${chans.map(c=>`<td class="hide-s">${d.ch[c]?fmt.format(d.ch[c]):'–'}</td>`).join('')}<td class="sel">${d.v?fmt.format(d.v):'–'}</td><td>${d.f==null?'–':fmt.format(d.f)}</td><td>${d.f==null||!d.v?'–':`<span class="d ${d.v>=d.f?'down':'up'}">${d.v>=d.f?'+':'−'}${fmtK(Math.abs(d.v-d.f))}</span>`}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total (${data.length})</td>${chans.map(c=>`<td class="hide-s">${fmt.format(data.reduce((a,d)=>a+(d.ch[c]||0),0))}</td>`).join('')}<td class="sel">${fmt.format(T.v)}</td><td>${fmt.format(T.f)}</td><td>${fmt.format(T.v-T.f)}</td></tr></tfoot>`;
+}
+document.getElementById('cTbl').onclick=e=>{const th=e.target.closest('th'); if(!th) return; const s=th.dataset.s; C.sort=[s,C.sort[0]===s?-C.sort[1]:(s==='n'?1:-1)]; renderReceb();};
+document.getElementById('cq').oninput=e=>{C.q=e.target.value.toLowerCase(); renderReceb();};
+
+// ===== DRE
+const D={open:new Set(), all:false};
+function renderDre(){
+  const m=T2.m; monthSeg(document.getElementById('dSeg'), DREM, 'm', ()=>{renderDre();});
+  const L=DRE[m]||[], rb=dv(m,'01T');
+  document.getElementById('dLead').innerHTML=`DRE gerencial de ${mName(m)}: de cada R$ 100 faturados, R$ ${(-dv(m,'02')/rb*100).toFixed(0)} foram para impostos, R$ ${(-(dv(m,'03')+dv(m,'04'))/rb*100).toFixed(0)} para custos e despesas e <b>R$ ${(dv(m,'06T')/rb*100).toFixed(0)} viraram lucro líquido</b>.`;
+  document.getElementById('dKpis').innerHTML=[
+    kpiHtml('Receita bruta',fmt.format(rb),'','main'),
+    kpiHtml('Receita líquida',fmt.format(dv(m,'02T')),`<span class="d flat">${pctA(dv(m,'02T'),rb)} da bruta</span>`),
+    kpiHtml('Margem bruta',pctA(dv(m,'03T'),rb),`<span class="d flat">${fmtK(dv(m,'03T'))}</span>`),
+    kpiHtml('Margem operacional',pctA(dv(m,'05T'),rb),`<span class="d flat">${fmtK(dv(m,'05T'))}</span>`),
+    kpiHtml('Margem líquida',pctA(dv(m,'06T'),rb),`<span class="d flat">${fmtK(dv(m,'06T'))}</span>`),
+  ].join('');
+  // build tree: section codes (2 digits) with subgroup (x.y) and details following
+  let h=`<thead><tr><th>Conta</th><th class="sel">${MONTHS[mIdx[m]][1]}/26</th><th>AV%</th></tr></thead><tbody>`; let cur=null;
+  L.forEach(([code,n,v])=>{
+    if(code&&code.endsWith('T')){h+=`<tr class="${code==='07T'?'final':'tot'}"><td>${esc(n)}</td><td class="sel">${fmt.format(v)}</td><td>${pctA(v,rb)}</td></tr>`;cur=null;return;}
+    if(code&&code.length===2){h+=`<tr class="sec"><td>${esc(n)}</td><td class="sel ${v<0?'neg':''}">${fmt.format(v)}</td><td>${pctA(v,rb)}</td></tr>`;return;}
+    if(code){ if(Math.abs(v)<0.005) {cur=null;return;} cur=code; const op=D.all||D.open.has(code); h+=`<tr class="cat" data-k="${code}"><td style="padding-left:18px"><span class="tog">${op?'▾':'▸'}</span>${esc(n)}</td><td class="sel ${v<0?'neg':''}">${fmt.format(v)}</td><td>${pctA(v,rb)}</td></tr>`;return;}
+    if(cur&&(D.all||D.open.has(cur))&&Math.abs(v)>=0.005) h+=`<tr class="det"><td style="padding-left:48px">${esc(n)}</td><td class="sel">${fmt.format(v)}</td><td>${pctA(v,rb)}</td></tr>`;
+  });
+  document.getElementById('dTbl').innerHTML=h+'</tbody>';
+}
+document.getElementById('dTbl').onclick=e=>{const tr=e.target.closest('tr.cat'); if(!tr) return; const k=tr.dataset.k; if(D.all){D.all=false; DRE[T2.m].forEach(x=>x[0]&&x[0].includes('.')&&D.open.add(x[0]));} D.open.has(k)?D.open.delete(k):D.open.add(k); renderDre();};
+document.getElementById('dAll').onclick=e=>{D.all=!D.all; if(!D.all) D.open.clear(); e.target.setAttribute('aria-pressed',D.all); e.target.textContent=D.all?'Fechar tudo':'Abrir tudo'; renderDre();};
+
+// ===== tabs
+const TABS=['resultado','pagamentos','recebimentos','dre'];
+function route(){
+  const t=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'resultado';
+  document.querySelectorAll('main[data-tab]').forEach(el=>el.classList.toggle('on',el.dataset.tab===t));
+  document.querySelectorAll('#tabs a').forEach(a=>a.dataset.t===t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(t==='resultado') renderResultado(); else if(t==='recebimentos') renderReceb(); else if(t==='dre') renderDre(); else render();
+}
+addEventListener('hashchange',route);
+
 function render(){
   try{localStorage.setItem('fech-state',JSON.stringify({m:S.m,cmp:S.cmp}));}catch(e){}
   controls(); lead(); kpis(); legend(); drawEvo(); drawWf(); comp(); partners(); insights(); table();
 }
-const ro=new ResizeObserver(()=>{drawEvo();drawWf();}); ro.observe(evo); ro.observe(wf);
-render();
+const ro=new ResizeObserver(()=>{drawEvo();drawWf();drawRBridge();drawRCash();}); [evo,wf,rBridgeEl,rCashEl].forEach(e=>ro.observe(e));
+route();
 }
 </script>
