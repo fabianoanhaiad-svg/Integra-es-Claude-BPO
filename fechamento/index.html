@@ -41,7 +41,7 @@ select,input[type=search]{font:16px Archivo,sans-serif;color:var(--ink);backgrou
 .d{font-size:14px;font-weight:600;white-space:nowrap}
 .d.up{color:var(--up)}.d.down{color:var(--down)}.d.flat{color:var(--mute)}
 .d small{font-weight:400;color:var(--mute)}
-.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+.grid2{display:grid;align-items:start;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
 .grid3{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
 @media(max-width:820px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
 section h2{font-stretch:108%;font-weight:800;font-size:20px;letter-spacing:-.01em;margin:0 0 2px;border-top:3px solid var(--ink);padding-top:10px}
@@ -176,31 +176,35 @@ tr.det td:first-child{padding-left:30px}
 
 <div class="band"><div class="wrap grid2">
   <section>
+    <h2 id="h-wf">O que mudou</h2>
+    <p class="sub" id="wfSub"></p>
+    <div class="fig" id="wf"></div>
+  </section>
+  <div>
+    <section>
+      <h2>Destaques</h2>
+      <ul class="ins" id="ins"></ul>
+    </section>
+    <section style="margin-top:32px">
+      <h2>Retiradas dos sócios</h2>
+      <p class="sub">Antecipação de lucros por sócio, mês a mês.</p>
+      <div id="partners"></div>
+    </section>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:clamp(12px,2vw,24px)"><div class="wrap grid2">
+  <section>
     <h2 id="h-evo">Evolução mensal por grupo</h2>
     <p class="sub">Total pago em cada mês, dividido por grupo de despesa. Clique num grupo para filtrar a tabela.</p>
     <div class="fig" id="evo"></div>
     <div class="legend" id="legend"></div>
   </section>
   <section>
-    <h2 id="h-wf">O que mudou</h2>
-    <p class="sub" id="wfSub"></p>
-    <div class="fig" id="wf"></div>
-  </section>
-</div></div>
-
-<div class="band" style="padding-top:0"><div class="wrap grid3">
-  <section>
     <h2>Composição do mês</h2>
     <p class="sub" id="compSub"></p>
     <div class="bars" id="comp"></div>
     <p class="note">O traço preto marca o valor do mês de comparação.</p>
-  </section>
-  <section>
-    <h2>Retiradas dos sócios</h2>
-    <p class="sub">Antecipação de lucros por sócio, mês a mês.</p>
-    <div id="partners"></div>
-    <h2 style="margin-top:22px">Destaques</h2>
-    <ul class="ins" id="ins"></ul>
   </section>
 </div></div>
 
@@ -485,10 +489,12 @@ function table(){
   const ar=s=>S.sort[0]===s?(S.sort[1]>0?' ▲':' ▼'):'';
   let h=`<thead><tr><th data-s="n">${S.view==='cat'?'Categoria':'Centro de custo'}${ar('n')}</th>${MONTHS.map((m,i)=>`<th data-s="${i}" class="${i===selI?'sel':''} ${hide(i)}">${m[1]}/26${ar(String(i))}</th>`).join('')}<th data-s="t" class="hide-s">Trimestre${ar('t')}</th>${hasCmp?`<th data-s="d">Variação${ar('d')}</th>`:''}</tr></thead><tbody>`;
   const cell=(d,cls='cat',key='')=>`<tr class="${cls}" ${key?`data-k="${esc(key)}"`:''}><td>${cls==='cat'?`<span class="tog">${S.open.has(d.n)?'▾':'▸'}</span>${S.view==='cat'?`<span class="grp" style="background:${GC[grpOf(d.n)]}"></span>`:''}`:''}${esc(d.n)}</td>${d.m.map((v,i)=>`<td class="${i===selI?'sel':''} ${hide(i)}">${v?fmt.format(v):'–'}</td>`).join('')}<td class="hide-s">${fmt.format(d.t)}</td>${hasCmp?`<td>${d.c==null?'':(d.sel-d.c===0?'–':`<span class="d ${d.sel>d.c?'up':'down'}">${d.sel>d.c?'+':'−'}${fmtK(Math.abs(d.sel-d.c))}</span>`)}</td>`:''}</tr>`;
-  data.forEach(d=>{
+  const LIM=12, cut=!S.all&&!S.q&&data.length>LIM+2;
+  (cut?data.slice(0,LIM):data).forEach(d=>{
     h+=cell(d,'cat',d.n);
     if(S.open.has(d.n)){[...new Set(rows.filter(r=>r[k]===d.n).map(r=>r[k2]))].map(n=>({n,...line(r=>r[k]===d.n&&r[k2]===n)})).sort((a,b)=>b.t-a.t).forEach(x=>h+=cell(x,'cc'));}
   });
+  if(data.length>LIM+2&&!S.q) h+=`<tr class="more"><td colspan="${5+(hasCmp?1:0)}" style="border-bottom:0;padding-top:12px"><button class="chip" id="more">${cut?'Mostrar todas as '+data.length+' linhas':'Mostrar menos'}</button></td></tr>`;
   const T=line(r=>keys.includes(r[k]));
   h+=`</tbody><tfoot>${cell({n:'Total'+(S.group?' · '+S.group:''),...T},'tot').replace('class="tot"','')}</tfoot>`;
   tbl.innerHTML=h;
@@ -496,6 +502,7 @@ function table(){
   const clr=document.getElementById('clr'); if(clr) clr.onclick=()=>{S.group=null;render();};
 }
 tbl.onclick=e=>{
+  if(e.target.closest('#more')){S.all=!S.all; table(); return;}
   const th=e.target.closest('th'); if(th){const s=th.dataset.s; S.sort=[s,S.sort[0]===s?-S.sort[1]:(s==='n'?1:-1)]; table(); return;}
   const tr=e.target.closest('tr.cat'); if(tr){const k=tr.dataset.k; S.open.has(k)?S.open.delete(k):S.open.add(k); table();}
 };
