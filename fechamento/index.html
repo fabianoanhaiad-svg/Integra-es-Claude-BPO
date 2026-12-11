@@ -1,0 +1,386 @@
+<title>Pagamentos ago–out 2026</title>
+<meta name="claude:search" content="Painel interativo de fechamento financeiro com os pagamentos de agosto a outubro de 2026. Escolha o mês e o mês de comparação para ver totais, variações por grupo de despesa, gráfico de evolução, ponte de variação, retiradas dos sócios e uma tabela detalhada por categoria e centro de custo. Estilo de relatório financeiro limpo, branco, preto e vermelho.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: fechamento mensal apresentado ao cliente
+   IDEA página de relatório financeiro impresso, régua grossa no topo, números grandes pendurados à esquerda
+   PICTURE colunas empilhadas por grupo de despesa nos três meses, com a ponte de variação ao lado
+   COLOUR branco, preto, vermelho sinal #e4002b para o mês em foco, cores sóbrias por grupo
+   TYPE Archivo largo 800 para títulos e números, Archivo para texto
+   LAYOUT laptop: título e filtros em cima, faixa de KPIs, dois gráficos lado a lado, composição + sócios, tabela; celular: tudo em coluna */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#666,#a3a3a3);--rule:light-dark(#dcdcdc,#2c2c2c);--soft:light-dark(#f5f5f5,#181818);--red:light-dark(#e4002b,#ff4d6a);--up:light-dark(#b0001f,#ff6b81);--down:light-dark(#1b7a43,#4cc483)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{border-top:10px solid var(--ink);padding-bottom:12px}
+.top{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-end;justify-content:space-between}
+.client{font-size:14px;color:var(--mute);margin:0 0 6px}
+h1{font-stretch:112%;font-weight:800;font-size:clamp(30px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0;max-width:20ch}
+.lead{font-size:17px;margin:12px 0 0;max-width:62ch}
+.lead b{color:var(--red)}
+.ctrls{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:flex-end}
+.ctrls label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.seg{display:inline-flex;border:1.5px solid var(--ink)}
+.seg button{font:600 15px Archivo,sans-serif;background:none;color:var(--ink);border:0;padding:10px 14px;min-height:44px;cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:hover:not([aria-pressed=true]){background:var(--soft)}
+select,input[type=search]{font:16px Archivo,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--ink);border-radius:0;padding:9px 10px;min-height:44px}
+.kpis{display:grid;grid-template-columns:minmax(0,1.35fr) repeat(4,minmax(0,1fr));border-top:3px solid var(--ink);border-bottom:1px solid var(--rule)}
+.kpi{padding:14px 16px 16px 0;border-right:1px solid var(--rule)}
+.kpi+.kpi{padding-left:16px}
+.kpi:last-child{border-right:0}
+.kpi h3{font-size:14px;font-weight:500;margin:0;color:var(--mute)}
+.kpi .v{font-stretch:112%;font-weight:800;font-size:clamp(22px,2.4vw,30px);letter-spacing:-.02em;white-space:nowrap;margin:4px 0 2px}
+.kpi.main .v{color:var(--red);font-size:clamp(26px,2.9vw,36px)}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(auto-fit,minmax(11em,1fr))}}
+.d{font-size:14px;font-weight:600;white-space:nowrap}
+.d.up{color:var(--up)}.d.down{color:var(--down)}.d.flat{color:var(--mute)}
+.d small{font-weight:400;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+.grid3{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+@media(max-width:820px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+section h2{font-stretch:108%;font-weight:800;font-size:20px;letter-spacing:-.01em;margin:0 0 2px;border-top:3px solid var(--ink);padding-top:10px}
+section .sub{font-size:14px;color:var(--mute);margin:0 0 12px}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font-family:Archivo,sans-serif;font-size:13px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-top:10px}
+.legend button{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:4px 0;font:13px Archivo,sans-serif;color:var(--ink);cursor:pointer}
+.legend button[aria-pressed=false]{opacity:.35}
+.sw{width:12px;height:12px;display:inline-block;flex:none}
+.bars{display:grid;gap:2px}
+.bar{display:grid;grid-template-columns:minmax(8em,13em) minmax(0,1fr) auto 5.2em;gap:10px;align-items:center;padding:7px 6px;cursor:pointer;border-left:3px solid transparent}
+.bar:hover{background:var(--soft)}
+.bar.on{border-left-color:var(--red);background:var(--soft)}
+.bar .n{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{height:18px;position:relative}
+.track i{position:absolute;inset:0 auto 0 0;display:block}
+.track u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);text-decoration:none}
+.bar .val{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.bar .d{text-align:right}
+@media(max-width:560px){.bar{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.bar .track{grid-column:1/-1;grid-row:2}.bar .d{display:none}}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+.ins{list-style:none;padding:0;margin:0}
+.ins li{padding:10px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.ins li b{font-weight:700}
+.partner{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;margin-bottom:14px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.chip{font:14px Archivo,sans-serif;border:1.5px solid var(--ink);background:none;color:var(--ink);padding:6px 12px;min-height:36px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-weight:600;font-size:13px;color:var(--mute);text-align:right;padding:8px 8px;border-bottom:2px solid var(--ink);cursor:pointer;white-space:nowrap;user-select:none}
+th:first-child{text-align:left}
+td{padding:8px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td:first-child{text-align:left;white-space:normal}
+td.sel,th.sel{background:color-mix(in srgb,var(--red) 8%,transparent)}
+tr.cat{cursor:pointer}
+tr.cat:hover td{background:var(--soft)}
+tr.cc td{font-size:14px;color:var(--mute);border-bottom:1px dotted var(--rule)}
+tr.cc td:first-child{padding-left:30px}
+tfoot td{font-weight:800;border-top:2px solid var(--ink);border-bottom:0}
+.tog{display:inline-block;width:14px;color:var(--mute)}
+.grp{display:inline-block;width:8px;height:8px;margin-right:8px;vertical-align:middle}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:8px 10px;max-width:260px;z-index:5;line-height:1.4}
+footer{font-size:13px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.hide-s{display:none}td:first-child{min-width:9.5em}}
+</style>
+
+<header class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <p class="client">Fechamento financeiro · Pagamentos realizados</p>
+      <h1 id="title">Pagamentos de agosto a outubro de 2026</h1>
+    </div>
+    <div class="ctrls">
+      <div><label>Mês em foco</label><div class="seg" id="mSeg"></div></div>
+      <div><label for="cmp">Comparar com</label><select id="cmp"></select></div>
+    </div>
+  </div>
+  <p class="lead" id="lead"></p>
+</div></header>
+
+<div class="band" style="padding-block:0"><div class="wrap"><div class="kpis" id="kpis"></div></div></div>
+
+<div class="band"><div class="wrap grid2">
+  <section>
+    <h2 id="h-evo">Evolução mensal por grupo</h2>
+    <p class="sub">Total pago em cada mês, dividido por grupo de despesa. Clique num grupo para filtrar a tabela.</p>
+    <div class="fig" id="evo"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+  <section>
+    <h2 id="h-wf">O que mudou</h2>
+    <p class="sub" id="wfSub"></p>
+    <div class="fig" id="wf"></div>
+  </section>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap grid3">
+  <section>
+    <h2>Composição do mês</h2>
+    <p class="sub" id="compSub"></p>
+    <div class="bars" id="comp"></div>
+    <p class="note">O traço preto marca o valor do mês de comparação.</p>
+  </section>
+  <section>
+    <h2>Retiradas dos sócios</h2>
+    <p class="sub">Antecipação de lucros por sócio, mês a mês.</p>
+    <div id="partners"></div>
+    <h2 style="margin-top:22px">Destaques</h2>
+    <ul class="ins" id="ins"></ul>
+  </section>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+  <section>
+    <h2>Detalhamento</h2>
+    <p class="sub">Clique numa linha para abrir a divisão. Clique no cabeçalho para ordenar.</p>
+    <div class="tools">
+      <div class="seg" id="viewSeg"><button data-v="cat" aria-pressed="true">Por categoria</button><button data-v="cc" aria-pressed="false">Por centro de custo</button></div>
+      <input type="search" id="q" placeholder="Buscar…" aria-label="Buscar">
+      <span id="filt"></span>
+    </div>
+    <div class="scroll"><table id="tbl"></table></div>
+  </section>
+</div></div>
+
+<footer class="band" style="padding-top:0"><div class="wrap">Fonte: relatórios de pagamentos por categoria e por centro de custo, ago/set/out de 2026. Grupos de despesa são um agrupamento proposto para leitura gerencial.</div></footer>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+{
+const ROWS = [["2026-08", "Remuneração de Autônomos", "Despesas com colaboradores", 45722.35], ["2026-08", "Remuneração de Autônomos", "Despesas administrativas", 470.0], ["2026-08", "Antecipação de Lucros", "Carlos Henrique Do Amaral", 36000.0], ["2026-08", "ISS sobre Faturamento", "Despesas administrativas", 16955.63], ["2026-08", "Retenção - Darf 5952 - PIS/COFINS/CSLL", "Despesas administrativas", 8825.7], ["2026-08", "Aluguel", "Despesas administrativas", 7630.68], ["2026-08", "Combustíveis", "Veículos", 4785.63], ["2026-08", "Pró-labore", "Despesas administrativas", 4328.07], ["2026-08", "Honorários Advocatícios", "Despesas administrativas", 3500.0], ["2026-08", "Software / Licença de Uso", "Despesas administrativas", 3086.18], ["2026-08", "Remuneração de Estagiários", "Despesas com colaboradores", 2910.0], ["2026-08", "Salários", "Despesas com colaboradores", 2344.75], ["2026-08", "Impostos retidos em vendas", "Despesas administrativas", 1787.94], ["2026-08", "Honorários Contábeis", "Despesas administrativas", 1722.16], ["2026-08", "Manutenção de Equipamentos", "Despesas Operacionais", 1447.5], ["2026-08", "Manutenção de Equipamentos", "Despesas administrativas", 133.34], ["2026-08", "Manutenção de Veículos", "Veículos", 1046.0], ["2026-08", "Adiantamento Salarial", "Despesas com colaboradores", 1002.75], ["2026-08", "INSS sobre Pró-labore - GPS", "Despesas administrativas", 502.51], ["2026-08", "Descontos financeiros concedidos", "Despesas financeiras", 494.5], ["2026-08", "INSS sobre Salários - GPS", "Despesas com colaboradores", 485.79], ["2026-08", "Telefonia e Internet", "Despesas administrativas", 399.84], ["2026-08", "Seguros de Veículos", "Veículos", 384.86], ["2026-08", "Seguros de Equipamentos", "Despesas administrativas", 373.78], ["2026-08", "Materiais de Limpeza e de Higiene", "Despesas administrativas", 296.07], ["2026-08", "Brindes para Clientes", "Despesas administrativas", 286.8], ["2026-08", "Taxa de Lixo", "Despesas administrativas", 219.74], ["2026-08", "Tarifas DOC / TED", "Despesas financeiras", 198.5], ["2026-08", "Contribuição Sindical", "Despesas administrativas", 185.0], ["2026-08", "Estornos e Devoluções", "Estornos e Cancelamentos", 170.0], ["2026-08", "Materiais de Escritório", "Despesas administrativas", 160.0], ["2026-08", "Vigilância e Segurança Patrimonial", "Despesas administrativas", 137.0], ["2026-08", "FGTS e Multa de FGTS", "Despesas com colaboradores", 136.44], ["2026-08", "Energia Elétrica", "Despesas administrativas", 92.55], ["2026-08", "Seguro de Vida", "Despesas com colaboradores", 87.32], ["2026-08", "Exames Médicos", "Despesas com colaboradores", 59.9], ["2026-08", "Tarifas Bancárias", "Despesas financeiras", 52.61], ["2026-08", "Tarifas de Cartões de Crédito", "Despesas financeiras", 47.85], ["2026-08", "Tarifas de Boletos", "Despesas financeiras", 44.64], ["2026-08", "Materiais Aplicados na Prestação de Serviços", "Despesas Operacionais", 40.7], ["2026-08", "Taxas", "Despesas com colaboradores", 26.8], ["2026-08", "Tarifas", "Despesas financeiras", 1.41], ["2026-09", "Antecipação de Lucros", "Carlos Henrique Do Amaral", 48500.0], ["2026-09", "Antecipação de Lucros", "Taisa Nuani de Souza", 42000.0], ["2026-09", "Remuneração de Autônomos", "Despesas com colaboradores", 36823.54], ["2026-09", "Remuneração de Autônomos", "Despesas administrativas", 1560.0], ["2026-09", "Remuneração de Autônomos", "Despesas Operacionais", 132.3], ["2026-09", "Veículos", "Veículos", 24562.27], ["2026-09", "ISS sobre Faturamento", "Despesas administrativas", 15609.77], ["2026-09", "Impostos retidos em vendas", "Despesas administrativas", 11625.18], ["2026-09", "Retenção - Darf 5952 - PIS/COFINS/CSLL", "Despesas administrativas", 8154.83], ["2026-09", "Aluguel", "Despesas administrativas", 6723.18], ["2026-09", "Software / Licença de Uso", "Despesas administrativas", 3086.16], ["2026-09", "Software / Licença de Uso", "Despesas Operacionais", 720.0], ["2026-09", "Remuneração de Estagiários", "Despesas com colaboradores", 3240.0], ["2026-09", "Combustíveis", "Veículos", 3091.03], ["2026-09", "Pró-labore", "Despesas administrativas", 2885.38], ["2026-09", "Manutenção de Veículos", "Veículos", 1737.0], ["2026-09", "Honorários Contábeis", "Despesas administrativas", 1709.0], ["2026-09", "Salários", "Despesas com colaboradores", 1659.93], ["2026-09", "Simples Nacional - DAS", "Despesas administrativas", 1611.01], ["2026-09", "Honorários Advocatícios", "Despesas administrativas", 1500.0], ["2026-09", "Materiais Aplicados na Prestação de Serviços", "Despesas Operacionais", 1454.36], ["2026-09", "Honorários Financeiros", "Despesas administrativas", 1350.0], ["2026-09", "Adiantamento Salarial", "Despesas com colaboradores", 1002.75], ["2026-09", "Computadores e Periféricos", "Despesas administrativas", 930.0], ["2026-09", "Descontos financeiros concedidos", "Despesas financeiras", 721.5], ["2026-09", "Plano de Saúde Colaboradores", "Despesas administrativas", 550.0], ["2026-09", "INSS sobre Salários - GPS", "Despesas com colaboradores", 517.24], ["2026-09", "INSS sobre Pró-labore - GPS", "Despesas administrativas", 502.51], ["2026-09", "Custas Processuais", "Despesas administrativas", 500.0], ["2026-09", "Estacionamento", "Despesas administrativas", 410.0], ["2026-09", "Seguros de Veículos", "Veículos", 387.44], ["2026-09", "Telefonia e Internet", "Despesas administrativas", 383.51], ["2026-09", "Materiais de Limpeza e de Higiene", "Despesas administrativas", 296.07], ["2026-09", "Manutenção de Equipamentos", "Despesas Operacionais", 140.0], ["2026-09", "Manutenção de Equipamentos", "Despesas administrativas", 133.33], ["2026-09", "Taxa de Lixo", "Despesas administrativas", 219.74], ["2026-09", "Tarifas DOC / TED", "Despesas financeiras", 199.49], ["2026-09", "Água e Saneamento", "Despesas administrativas", 183.46], ["2026-09", "FGTS e Multa de FGTS", "Despesas com colaboradores", 164.39], ["2026-09", "Materiais de Escritório", "Despesas administrativas", 160.0], ["2026-09", "Brindes para Clientes", "Despesas administrativas", 140.0], ["2026-09", "Vigilância e Segurança Patrimonial", "Despesas administrativas", 137.0], ["2026-09", "Manutenção Predial", "Despesas administrativas", 120.0], ["2026-09", "Energia Elétrica", "Despesas administrativas", 90.22], ["2026-09", "Tarifas de Boletos", "Despesas financeiras", 46.7], ["2026-09", "Tarifas de Cartões de Crédito", "Despesas financeiras", 37.83], ["2026-09", "Taxas", "Despesas com colaboradores", 32.19], ["2026-09", "Bens de Pequeno Valor", "Despesas administrativas", 25.0], ["2026-09", "Multas pagas", "Despesas financeiras", 23.22], ["2026-09", "Tarifas Bancárias", "Despesas financeiras", 5.95], ["2026-09", "Tarifas", "Despesas financeiras", 1.41], ["2026-10", "Antecipação de Lucros", "Taisa Nuani de Souza", 25400.0], ["2026-10", "Antecipação de Lucros", "Carlos Henrique Do Amaral", 22200.0], ["2026-10", "Remuneração de Autônomos", "Despesas com colaboradores", 37746.4], ["2026-10", "Remuneração de Autônomos", "Despesas administrativas", 420.0], ["2026-10", "CSLL", "Despesas administrativas", 15842.29], ["2026-10", "ISS sobre Faturamento", "Despesas administrativas", 15776.17], ["2026-10", "Retenção - Darf 5952 - PIS/COFINS/CSLL", "Despesas administrativas", 7722.01], ["2026-10", "Aluguel", "Despesas administrativas", 6723.18], ["2026-10", "Pró-labore", "Despesas administrativas", 4328.07], ["2026-10", "Impostos retidos em vendas", "Despesas administrativas", 4013.12], ["2026-10", "Combustíveis", "Veículos", 3482.99], ["2026-10", "Software / Licença de Uso", "Despesas administrativas", 3086.17], ["2026-10", "Simples Nacional - DAS", "Despesas administrativas", 2775.01], ["2026-10", "Honorários Contábeis", "Despesas administrativas", 2359.0], ["2026-10", "Salários", "Despesas com colaboradores", 1714.99], ["2026-10", "Honorários Advocatícios", "Despesas administrativas", 1621.0], ["2026-10", "Manutenção de Veículos", "Veículos", 1526.0], ["2026-10", "Remuneração de Estagiários", "Despesas com colaboradores", 1380.0], ["2026-10", "Honorários Financeiros", "Despesas administrativas", 1350.0], ["2026-10", "Lanches e Refeições", "Despesas administrativas", 980.82], ["2026-10", "Materiais Aplicados na Prestação de Serviços", "Despesas Operacionais", 677.25], ["2026-10", "INSS sobre Salários - GPS", "Despesas com colaboradores", 522.68], ["2026-10", "INSS sobre Pró-labore - GPS", "Despesas administrativas", 502.51], ["2026-10", "Descontos financeiros concedidos", "Despesas financeiras", 502.5], ["2026-10", "Manutenção Predial", "Despesas administrativas", 400.0], ["2026-10", "Seguros de Veículos", "Veículos", 390.66], ["2026-10", "Telefonia e Internet", "Despesas administrativas", 369.84], ["2026-10", "Manutenção de Equipamentos", "Despesas Operacionais", 140.0], ["2026-10", "Manutenção de Equipamentos", "Despesas administrativas", 133.33], ["2026-10", "Taxa de Lixo", "Despesas administrativas", 219.74], ["2026-10", "Tarifas DOC / TED", "Despesas financeiras", 189.0], ["2026-10", "FGTS e Multa de FGTS", "Despesas com colaboradores", 169.23], ["2026-10", "Vigilância e Segurança Patrimonial", "Despesas administrativas", 137.0], ["2026-10", "Energia Elétrica", "Despesas administrativas", 84.28], ["2026-10", "Tarifas de Boletos", "Despesas financeiras", 42.71], ["2026-10", "Tarifas de Boletos", "Receitas Financeiras", 1.99], ["2026-10", "Tarifas de Cartões de Crédito", "Despesas financeiras", 30.03], ["2026-10", "Taxas", "Despesas com colaboradores", 26.7], ["2026-10", "Tarifas", "Despesas financeiras", 1.41]];
+const MONTHS = [['2026-08','Ago','agosto'],['2026-09','Set','setembro'],['2026-10','Out','outubro']];
+const GROUPS = [
+  ['Distribuição de lucros','var(--red)',['Antecipação de Lucros']],
+  ['Pessoal','#1f4e79',['Remuneração de Autônomos','Remuneração de Estagiários','Salários','Adiantamento Salarial','Pró-labore','INSS sobre Salários - GPS','INSS sobre Pró-labore - GPS','FGTS e Multa de FGTS','Seguro de Vida','Exames Médicos','Plano de Saúde Colaboradores','Taxas','Contribuição Sindical']],
+  ['Impostos','#d99a00',['ISS sobre Faturamento','Retenção - Darf 5952 - PIS/COFINS/CSLL','Impostos retidos em vendas','CSLL','Simples Nacional - DAS']],
+  ['Veículos','#2a8c82',['Veículos','Combustíveis','Manutenção de Veículos','Seguros de Veículos','Estacionamento']],
+  ['Estrutura e ocupação','#8a8a8a',['Aluguel','Energia Elétrica','Água e Saneamento','Telefonia e Internet','Taxa de Lixo','Vigilância e Segurança Patrimonial','Manutenção Predial','Materiais de Limpeza e de Higiene','Materiais de Escritório','Seguros de Equipamentos','Manutenção de Equipamentos','Lanches e Refeições']],
+  ['Serviços e sistemas','#7a5195',['Honorários Advocatícios','Honorários Contábeis','Honorários Financeiros','Software / Licença de Uso','Custas Processuais']],
+  ['Outros','#c49a7e',['Materiais Aplicados na Prestação de Serviços','Computadores e Periféricos','Bens de Pequeno Valor','Brindes para Clientes','Estornos e Devoluções']],
+  ['Financeiras','#b5b5b5',['Descontos financeiros concedidos','Tarifas DOC / TED','Tarifas de Boletos','Tarifas de Cartões de Crédito','Tarifas Bancárias','Tarifas','Multas pagas']]
+];
+const G = {}; GROUPS.forEach(([g,c,cats])=>cats.forEach(k=>G[k]=g));
+const GC = Object.fromEntries(GROUPS.map(([g,c])=>[g,c]));
+const grpOf = c => G[c] || 'Outros';
+const fmt = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+const fmtK = v => Math.abs(v)>=1000 ? 'R$ '+(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil' : fmt.format(v);
+const pct = v => (v>0?'+':'')+(v*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mIdx = Object.fromEntries(MONTHS.map((m,i)=>[m[0],i]));
+
+const S = {m:'2026-10', cmp:'prev', group:null, view:'cat', q:'', sort:['sel',-1], open:new Set()};
+try{ const s=JSON.parse(localStorage.getItem('fech-state')||'{}'); if(s.m) S.m=s.m; if(s.cmp) S.cmp=s.cmp; }catch(e){}
+
+const sum = (f) => ROWS.reduce((a,r)=>a+(f(r)?r[3]:0),0);
+const isAll = () => S.m==='all';
+const selMonths = () => isAll() ? MONTHS.map(m=>m[0]) : [S.m];
+const cmpKey = () => { if(isAll()) return null; if(S.cmp==='prev'){const i=mIdx[S.m]; return i>0?MONTHS[i-1][0]:null;} return S.cmp==='avg'?'avg':S.cmp===S.m?null:S.cmp; };
+// value for a filter over the selected period / comparison
+const vSel = f => sum(r=>selMonths().includes(r[0]) && f(r));
+const vCmp = f => { const k=cmpKey(); if(!k) return null; if(k==='avg') return sum(f)/3; return sum(r=>r[0]===k && f(r)); };
+const cmpLabel = () => { const k=cmpKey(); if(!k) return null; if(k==='avg') return 'média do trimestre'; return MONTHS[mIdx[k]][2]; };
+const selLabel = () => isAll() ? 'o trimestre' : MONTHS[mIdx[S.m]][2];
+const delta = (a,b) => { if(b==null) return ''; const d=a-b; if(Math.abs(d)<0.005) return '<span class="d flat">sem variação</span>'; const cls=d>0?'up':'down'; const p=b?pct(d/b):'novo'; return `<span class="d ${cls}">${d>0?'▲':'▼'} ${fmtK(Math.abs(d))} <small>(${p})</small></span>`; };
+
+function controls(){
+  const opts=[...MONTHS.map(m=>[m[0],m[1]]),['all','Trimestre']];
+  mSeg.innerHTML=opts.map(([k,l])=>`<button data-m="${k}" aria-pressed="${S.m===k}">${l}</button>`).join('');
+  const c=[['prev','Mês anterior'],['avg','Média do trimestre'],...MONTHS.map(m=>[m[0],m[2][0].toUpperCase()+m[2].slice(1)])];
+  cmp.innerHTML=c.map(([k,l])=>`<option value="${k}" ${S.cmp===k?'selected':''}>${l}</option>`).join('');
+  cmp.disabled=isAll();
+}
+mSeg.onclick=e=>{const b=e.target.closest('button'); if(!b) return; S.m=b.dataset.m; render();};
+cmp.onchange=()=>{S.cmp=cmp.value; render();};
+
+function lead(){
+  const tots=MONTHS.map(m=>sum(r=>r[0]===m[0]));
+  const tq=tots.reduce((a,b)=>a+b,0);
+  if(isAll()){
+    const luc=vSel(r=>r[1]==='Antecipação de Lucros');
+    leadEl(`No trimestre foram pagos <b>${fmt.format(tq)}</b>, média de ${fmtK(tq/3)} por mês. Setembro concentrou o maior volume (${fmtK(tots[1])}). Distribuição de lucros respondeu por ${pct(luc/tq).replace('+','')} do total.`);
+    return;
+  }
+  const t=vSel(()=>true), c=vCmp(()=>true);
+  let s=`Em ${selLabel()} foram pagos <b>${fmt.format(t)}</b>`;
+  if(c!=null){
+    const gs=GROUPS.map(([g])=>[g,vSel(r=>grpOf(r[1])===g)-vCmp(r=>grpOf(r[1])===g)]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
+    const d=t-c; s+=`, ${d>=0?'alta':'queda'} de ${pct(Math.abs(d/c)).replace('+','')} sobre ${cmpLabel()}. A maior variação veio de ${gs[0][0].toLowerCase()} (${gs[0][1]>0?'+':'−'}${fmtK(Math.abs(gs[0][1]))})`;
+    if(Math.abs(gs[1][1])>1000) s+=`, seguida de ${gs[1][0].toLowerCase()} (${gs[1][1]>0?'+':'−'}${fmtK(Math.abs(gs[1][1]))})`;
+    s+='.';
+  } else s+='. Primeiro mês da série, sem comparação anterior.';
+  leadEl(s);
+}
+function leadEl(h){ document.getElementById('lead').innerHTML=h; }
+
+function kpis(){
+  const items=[
+    ['Total pago',()=>true,'main'],
+    ['Operação (sem lucros)',r=>r[1]!=='Antecipação de Lucros'],
+    ['Distribuição de lucros',r=>r[1]==='Antecipação de Lucros'],
+    ['Impostos',r=>grpOf(r[1])==='Impostos'],
+    ['Pessoal',r=>grpOf(r[1])==='Pessoal'],
+  ];
+  const tot=vSel(()=>true);
+  kpis_.innerHTML=items.map(([n,f,cls])=>{
+    const v=vSel(f), c=vCmp(f);
+    const sub = isAll()? `<span class="d flat">${fmtK(v/3)} por mês</span>` : (c==null? `<span class="d flat">${cls?'sem comparação':pct(v/tot).replace('+','')+' do total'}</span>` : delta(v,c));
+    return `<div class="kpi ${cls||''}"><h3>${n}</h3><div class="v">${fmt.format(v)}</div>${sub}</div>`;
+  }).join('');
+}
+const kpis_=document.getElementById('kpis');
+
+// tooltip
+const tip=document.getElementById('tip');
+function showTip(e,h){tip.innerHTML=h;tip.hidden=false;const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8);tip.style.left=x+'px';tip.style.top=(e.clientY+14)+'px';}
+function hideTip(){tip.hidden=true;}
+
+// evolution stacked columns
+const evo=document.getElementById('evo');
+function drawEvo(){
+  const W=evo.clientWidth,H=evo.clientHeight, ml=56,mr=8,mt=26,mb=30;
+  const data=MONTHS.map(m=>GROUPS.map(([g])=>[g,sum(r=>r[0]===m[0]&&grpOf(r[1])===g)]));
+  const tots=data.map(d=>d.reduce((a,x)=>a+x[1],0));
+  const max=Math.ceil(Math.max(...tots)/50000)*50000;
+  const y=v=>mt+(H-mt-mb)*(1-v/max);
+  const bw=Math.min(120,(W-ml-mr)/3*0.56), step=(W-ml-mr)/3;
+  let s='';
+  for(let v=0;v<=max;v+=50000){s+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${ml-8}" y="${y(v)+4}" text-anchor="end" fill="var(--mute)">${v/1000} mil</text>`;}
+  const avg=tots.reduce((a,b)=>a+b,0)/3;
+  data.forEach((d,i)=>{
+    const x=ml+step*i+(step-bw)/2; let acc=0; const sel=selMonths().includes(MONTHS[i][0]);
+    d.forEach(([g,v])=>{ if(v<=0) return; const y0=y(acc+v), h=y(acc)-y(acc+v); acc+=v;
+      const dim=S.group&&S.group!==g;
+      s+=`<rect data-g="${esc(g)}" data-i="${i}" x="${x}" y="${y0}" width="${bw}" height="${Math.max(h,0.5)}" fill="${GC[g]}" opacity="${dim?.18:(sel||isAll()?1:.55)}" stroke="var(--bg)" stroke-width="1" style="cursor:pointer"/>`; });
+    s+=`<text x="${x+bw/2}" y="${y(tots[i])-8}" text-anchor="middle" font-weight="${sel?800:500}">${fmtK(tots[i])}</text>`;
+    s+=`<text x="${x+bw/2}" y="${H-8}" text-anchor="middle" font-weight="${sel?800:400}" ${sel?'fill="var(--red)"':''}>${MONTHS[i][1]}/26</text>`;
+    if(sel&&!isAll()) s+=`<rect x="${x}" y="${H-mb+2}" width="${bw}" height="3" fill="var(--red)"/>`;
+  });
+  s+=`<line x1="${ml}" x2="${W-mr}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--ink)" stroke-dasharray="4 4"/><text x="${ml+4}" y="${y(avg)-6}" fill="var(--mute)">média ${fmtK(avg)}</text>`;
+  evo.innerHTML=`<svg>${s}</svg>`;
+  evo.querySelectorAll('rect[data-g]').forEach(el=>{
+    el.onmousemove=e=>{const g=el.dataset.g,i=+el.dataset.i,v=data[i].find(x=>x[0]===g)[1];showTip(e,`<b>${esc(g)}</b><br>${MONTHS[i][2]}: ${fmt.format(v)}<br>${pct(v/tots[i]).replace('+','')} do mês`);};
+    el.onmouseleave=hideTip; el.onclick=()=>{S.group=S.group===el.dataset.g?null:el.dataset.g; render();};
+  });
+}
+function legend(){
+  document.getElementById('legend').innerHTML=GROUPS.map(([g,c])=>`<button data-g="${esc(g)}" aria-pressed="${!S.group||S.group===g}"><span class="sw" style="background:${c}"></span>${esc(g)}</button>`).join('');
+}
+document.getElementById('legend').onclick=e=>{const b=e.target.closest('button'); if(!b) return; S.group=S.group===b.dataset.g?null:b.dataset.g; render();};
+
+// waterfall bridge
+const wf=document.getElementById('wf');
+function drawWf(){
+  let a,b,la,lb;
+  if(isAll()||cmpKey()==null){ a='2026-08'; b=isAll()?'2026-10':S.m; if(a===b){b='2026-09';} la='Ago'; lb=MONTHS[mIdx[b]][1]; }
+  const fA = cmpKey()&&!isAll() ? (f=>vCmp(f)) : (f=>sum(r=>r[0]===a&&f(r)));
+  const fB = cmpKey()&&!isAll() ? (f=>vSel(f)) : (f=>sum(r=>r[0]===b&&f(r)));
+  if(cmpKey()&&!isAll()){ la=cmpKey()==='avg'?'Média':MONTHS[mIdx[cmpKey()]][1]; lb=MONTHS[mIdx[S.m]][1]; }
+  document.getElementById('wfSub').textContent=`Ponte de ${la==='Média'?'média do trimestre':la.toLowerCase()} para ${lb.toLowerCase()}: quanto cada grupo somou ou tirou do total.`;
+  const A=fA(()=>true), B=fB(()=>true);
+  const steps=GROUPS.map(([g])=>[g,fB(r=>grpOf(r[1])===g)-fA(r=>grpOf(r[1])===g)]).filter(x=>Math.abs(x[1])>=0.01).sort((p,q)=>Math.abs(q[1])-Math.abs(p[1]));
+  const W=wf.clientWidth,H=wf.clientHeight, narrow=W<480;
+  const ml=narrow?100:150, mr=narrow?80:96, mt=4, mb=4;
+  const n=steps.length+2, rh=(H-mt-mb)/n, bh=Math.min(22,rh*0.62);
+  let run=A, lo=A, hi=A; steps.forEach(([,d])=>{run+=d; lo=Math.min(lo,run); hi=Math.max(hi,run);});
+  const max=Math.max(hi,A,B), min=0;
+  const x=v=>ml+(W-ml-mr)*(v-min)/(max-min);
+  let s='', yy=mt;
+  const row=(label,x0,x1,color,val,bold)=>{const cy=yy+rh/2; s+=`<text x="${ml-10}" y="${cy+4}" text-anchor="end" ${bold?'font-weight="800"':''}>${esc(label)}</text><rect x="${Math.min(x0,x1)}" y="${cy-bh/2}" width="${Math.max(Math.abs(x1-x0),1.5)}" height="${bh}" fill="${color}"/><text x="${Math.max(x0,x1)+6}" y="${cy+4}" ${bold?'font-weight="800"':''}>${val}</text>`; yy+=rh;};
+  const short=g=>narrow?g.replace('Distribuição de lucros','Lucros').replace('Estrutura e ocupação','Estrutura').replace('Serviços e sistemas','Serviços'):g;
+  row(la==='Média'?'Média':la+'/26',x(0),x(A),'var(--ink)',fmtK(A),1);
+  run=A;
+  steps.forEach(([g,d])=>{const x0=x(run); run+=d; s+=`<line x1="${x0}" x2="${x0}" y1="${yy-rh*0.2}" y2="${yy+rh*0.2}" stroke="var(--mute)" stroke-dasharray="2 2"/>`; row(short(g),x0,x(run),d>0?'var(--up)':'var(--down)',(d>0?'+':'−')+fmtK(Math.abs(d)));});
+  row(lb+'/26',x(0),x(B),'var(--red)',fmtK(B),1);
+  wf.innerHTML=`<svg>${s}</svg>`;
+}
+
+// composition
+function comp(){
+  const tot=vSel(()=>true);
+  const rows=GROUPS.map(([g,c])=>({g,c,v:vSel(r=>grpOf(r[1])===g),p:vCmp(r=>grpOf(r[1])===g)})).sort((a,b)=>b.v-a.v);
+  const max=Math.max(...rows.map(r=>Math.max(r.v,r.p||0)));
+  document.getElementById('compSub').textContent=`Grupos de despesa em ${selLabel()}${cmpLabel()?', comparados com '+cmpLabel():''}.`;
+  document.getElementById('comp').innerHTML=rows.map(r=>`<div class="bar ${S.group===r.g?'on':''}" data-g="${esc(r.g)}"><span class="n"><span class="grp" style="background:${r.c}"></span>${esc(r.g)}</span><span class="track"><i style="width:${r.v/max*100}%;background:${r.c}"></i>${r.p!=null?`<u style="left:${r.p/max*100}%"></u>`:''}</span><span class="val">${fmtK(r.v)} <small style="color:var(--mute);font-weight:400">${(r.v/tot*100).toFixed(0)}%</small></span><span class="d ${r.p==null?'flat':r.v>r.p?'up':r.v<r.p?'down':'flat'}">${r.p==null?'':r.p?pct((r.v-r.p)/r.p):'novo'}</span></div>`).join('');
+}
+document.getElementById('comp').onclick=e=>{const b=e.target.closest('.bar'); if(!b) return; S.group=S.group===b.dataset.g?null:b.dataset.g; render();};
+
+function partners(){
+  const names=[...new Set(ROWS.filter(r=>r[1]==='Antecipação de Lucros').map(r=>r[2]))];
+  const max=Math.max(...MONTHS.map(m=>sum(r=>r[0]===m[0]&&r[1]==='Antecipação de Lucros')));
+  const totals=names.map(n=>[n,sum(r=>r[2]===n)]);
+  document.getElementById('partners').innerHTML=MONTHS.map(m=>{
+    const parts=names.map((n,i)=>[n,sum(r=>r[0]===m[0]&&r[2]===n),i]); const t=parts.reduce((a,p)=>a+p[1],0);
+    const sel=selMonths().includes(m[0]);
+    return `<div class="partner"><span style="font-weight:${sel?800:400};${sel&&!isAll()?'color:var(--red)':''};width:2.4em">${m[1]}</span><div style="display:flex;align-items:center;gap:8px"><div style="display:flex;height:18px;width:${t/max*78}%">${parts.map(p=>p[1]?`<i title="${esc(p[0])}: ${fmt.format(p[1])}" style="display:block;width:${p[1]/t*100}%;background:${p[2]?'color-mix(in srgb,var(--red) 40%,var(--bg))':'var(--red)'}"></i>`:'').join('')}</div><span style="white-space:nowrap;font-weight:700;font-size:14px">${fmtK(t)}</span></div></div>`;
+  }).join('')+`<div class="legend">${totals.map(([n,v],i)=>`<span style="display:inline-flex;gap:6px;align-items:center"><span class="sw" style="background:${i?'color-mix(in srgb,var(--red) 40%,var(--bg))':'var(--red)'}"></span>${esc(n)}: ${fmtK(v)} no trimestre</span>`).join('')}</div>`;
+}
+
+function insights(){
+  const out=[];
+  const cats=[...new Set(ROWS.map(r=>r[1]))];
+  const byM=c=>MONTHS.map(m=>sum(r=>r[0]===m[0]&&r[1]===c));
+  // one-off items
+  const once=cats.map(c=>[c,byM(c)]).filter(([,v])=>v.filter(x=>x>0).length===1&&Math.max(...v)>=500).sort((a,b)=>Math.max(...b[1])-Math.max(...a[1]));
+  once.slice(0,3).forEach(([c,v])=>{const i=v.findIndex(x=>x>0); out.push(`<b>${esc(c)}</b> aparece só em ${MONTHS[i][2]}: ${fmt.format(v[i])}. Pagamento pontual, vale explicar ao cliente.`);});
+  if(!isAll()&&cmpKey()){
+    const ch=cats.map(c=>[c,vSel(r=>r[1]===c)-vCmp(r=>r[1]===c)]).sort((a,b)=>b[1]-a[1]);
+    const up=ch[0], dn=ch[ch.length-1];
+    if(up[1]>0) out.unshift(`Maior aumento contra ${cmpLabel()}: <b>${esc(up[0])}</b>, +${fmtK(up[1])}.`);
+    if(dn[1]<0) out.splice(1,0,`Maior redução contra ${cmpLabel()}: <b>${esc(dn[0])}</b>, −${fmtK(-dn[1])}.`);
+  }
+  const fixed=['Aluguel','Software / Licença de Uso','Pró-labore','Honorários Contábeis'].map(c=>[c,byM(c)]);
+  const stable=fixed.filter(([,v])=>Math.min(...v)>0&&(Math.max(...v)-Math.min(...v))/Math.max(...v)<0.4).map(x=>x[0]);
+  if(stable.length) out.push(`Custos recorrentes estáveis nos três meses: ${stable.map(esc).join(', ')}.`);
+  document.getElementById('ins').innerHTML=out.slice(0,5).map(x=>`<li>${x}</li>`).join('');
+}
+
+// table
+const tbl=document.getElementById('tbl');
+document.getElementById('viewSeg').onclick=e=>{const b=e.target.closest('button'); if(!b) return; S.view=b.dataset.v; S.open.clear(); [...e.currentTarget.children].forEach(x=>x.setAttribute('aria-pressed',x===b)); table();};
+document.getElementById('q').oninput=e=>{S.q=e.target.value.toLowerCase(); table();};
+function table(){
+  const k=S.view==='cat'?1:2, k2=S.view==='cat'?2:1;
+  const gf=r=>!S.group||grpOf(r[1])===S.group;
+  const rows=ROWS.filter(gf);
+  const keys=[...new Set(rows.map(r=>r[k]))].filter(n=>!S.q||n.toLowerCase().includes(S.q)||rows.some(r=>r[k]===n&&r[k2].toLowerCase().includes(S.q)));
+  const line=f=>{const m=MONTHS.map(mm=>sum(r=>r[0]===mm[0]&&gf(r)&&f(r)));const sel=vSel(r=>gf(r)&&f(r));const c=vCmp(r=>gf(r)&&f(r));return {m,sel,c,t:m.reduce((a,b)=>a+b,0)};};
+  let data=keys.map(n=>({n,...line(r=>r[k]===n)}));
+  const [sk,dir]=S.sort;
+  const val=d=>sk==='n'?d.n:sk==='t'?d.t:sk==='d'?(d.c==null?0:d.sel-d.c):sk==='sel'?d.sel:d.m[+sk];
+  data.sort((a,b)=>{const x=val(a),y=val(b);return typeof x==='string'?x.localeCompare(y)*dir:(x-y)*dir;});
+  const selI=isAll()?-1:mIdx[S.m];
+  const hasCmp=cmpKey()!=null;
+  const ck=cmpKey(); const hide=i=>(!isAll()&&i!==selI&&MONTHS[i][0]!==ck)?'hide-s':'';
+  const ar=s=>S.sort[0]===s?(S.sort[1]>0?' ▲':' ▼'):'';
+  let h=`<thead><tr><th data-s="n">${S.view==='cat'?'Categoria':'Centro de custo'}${ar('n')}</th>${MONTHS.map((m,i)=>`<th data-s="${i}" class="${i===selI?'sel':''} ${hide(i)}">${m[1]}/26${ar(String(i))}</th>`).join('')}<th data-s="t" class="hide-s">Trimestre${ar('t')}</th>${hasCmp?`<th data-s="d">Variação${ar('d')}</th>`:''}</tr></thead><tbody>`;
+  const cell=(d,cls='cat',key='')=>`<tr class="${cls}" ${key?`data-k="${esc(key)}"`:''}><td>${cls==='cat'?`<span class="tog">${S.open.has(d.n)?'▾':'▸'}</span>${S.view==='cat'?`<span class="grp" style="background:${GC[grpOf(d.n)]}"></span>`:''}`:''}${esc(d.n)}</td>${d.m.map((v,i)=>`<td class="${i===selI?'sel':''} ${hide(i)}">${v?fmt.format(v):'–'}</td>`).join('')}<td class="hide-s">${fmt.format(d.t)}</td>${hasCmp?`<td>${d.c==null?'':(d.sel-d.c===0?'–':`<span class="d ${d.sel>d.c?'up':'down'}">${d.sel>d.c?'+':'−'}${fmtK(Math.abs(d.sel-d.c))}</span>`)}</td>`:''}</tr>`;
+  data.forEach(d=>{
+    h+=cell(d,'cat',d.n);
+    if(S.open.has(d.n)){[...new Set(rows.filter(r=>r[k]===d.n).map(r=>r[k2]))].map(n=>({n,...line(r=>r[k]===d.n&&r[k2]===n)})).sort((a,b)=>b.t-a.t).forEach(x=>h+=cell(x,'cc'));}
+  });
+  const T=line(r=>keys.includes(r[k]));
+  h+=`</tbody><tfoot>${cell({n:'Total'+(S.group?' · '+S.group:''),...T},'tot').replace('class="tot"','')}</tfoot>`;
+  tbl.innerHTML=h;
+  document.getElementById('filt').innerHTML=S.group?`<button class="chip" aria-pressed="true" id="clr"><span class="sw" style="background:${GC[S.group]}"></span>${esc(S.group)} ✕</button>`:'';
+  const clr=document.getElementById('clr'); if(clr) clr.onclick=()=>{S.group=null;render();};
+}
+tbl.onclick=e=>{
+  const th=e.target.closest('th'); if(th){const s=th.dataset.s; S.sort=[s,S.sort[0]===s?-S.sort[1]:(s==='n'?1:-1)]; table(); return;}
+  const tr=e.target.closest('tr.cat'); if(tr){const k=tr.dataset.k; S.open.has(k)?S.open.delete(k):S.open.add(k); table();}
+};
+
+function render(){
+  try{localStorage.setItem('fech-state',JSON.stringify({m:S.m,cmp:S.cmp}));}catch(e){}
+  controls(); lead(); kpis(); legend(); drawEvo(); drawWf(); comp(); partners(); insights(); table();
+}
+const ro=new ResizeObserver(()=>{drawEvo();drawWf();}); ro.observe(evo); ro.observe(wf);
+render();
+}
+</script>
